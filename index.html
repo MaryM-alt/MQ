@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MathQuest — навчальний математичний платформер. Розв'язуй рівняння, долай перешкоди, стань героєм математики!">
+    <meta name="author" content="MathQuest Team">
+    <title>MathQuest — Математичний Платформер</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <!-- Прелоадер -->
+    <div id="preloader" class="preloader">
+        <div class="preloader-content">
+            <div class="preloader-spinner"></div>
+            <p class="preloader-text">Завантаження MathQuest...</p>
+        </div>
+    </div>
+
+    <!-- Навігація -->
+    <header class="header" id="header">
+        <nav class="nav container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">🧮</span>
+                <span class="logo-text">MathQuest</span>
+            </a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link active" title="Головна сторінка">Головна</a></li>
+                <li><a href="game.html" class="nav-link" title="Грати в гру">Гра</a></li>
+                <li><a href="characters.html" class="nav-link" title="Персонажі гри">Персонажі</a></li>
+                <li><a href="world.html" class="nav-link" title="Ігровий світ">Світ</a></li>
+                <li><a href="gallery.html" class="nav-link" title="Галерея та досягнення">Галерея</a></li>
+                <li><a href="feedback.html" class="nav-link" title="Зворотний зв'язок">Тест</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" title="Змінити тему" aria-label="Перемикач теми">
+                    <span class="theme-icon-light">☀️</span>
+                    <span class="theme-icon-dark">🌙</span>
+                </button>
+                <button class="burger" id="burger" aria-label="Відкрити меню">
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero секція -->
+        <section class="hero" id="hero">
+            <div class="hero-bg" id="heroBg"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="hero-title-line">Math</span>
+                    <span class="hero-title-line accent">Quest</span>
+                </h1>
+                <p class="hero-subtitle">Розв'язуй рівняння. Долай перешкоди. Стань героєм математики!</p>
+                <a href="game.html" class="btn btn-primary btn-play pulse-animation">
+                    <span>🎮</span> Грати зараз
+                </a>
+            </div>
+            <div class="hero-scroll-indicator" id="scrollIndicator">
+                <span class="scroll-text">Прокрути вниз</span>
+                <div class="scroll-arrow bounce-animation">↓</div>
+            </div>
+            <!-- Декоративні математичні символи -->
+            <div class="hero-particles" id="heroParticles">
+                <span class="particle" style="--delay: 0s; --x: 10%; --y: 20%;">∑</span>
+                <span class="particle" style="--delay: 1s; --x: 80%; --y: 15%;">π</span>
+                <span class="particle" style="--delay: 2s; --x: 20%; --y: 70%;">∫</span>
+                <span class="particle" style="--delay: 0.5s; --x: 70%; --y: 60%;">√</span>
+                <span class="particle" style="--delay: 1.5s; --x: 50%; --y: 30%;">∞</span>
+                <span class="particle" style="--delay: 3s; --x: 90%; --y: 80%;">Δ</span>
+                <span class="particle" style="--delay: 2.5s; --x: 30%; --y: 85%;">λ</span>
+                <span class="particle" style="--delay: 0.8s; --x: 60%; --y: 45%;">θ</span>
+            </div>
+        </section>
+
+        <!-- Про гру -->
+        <section class="about section" id="about">
+            <div class="container">
+                <h2 class="section-title">Чому <span class="accent">MathQuest</span>?</h2>
+                <p class="section-description">Ми перетворили математику на захоплюючу пригоду</p>
+                <div class="features-grid">
+                    <article class="feature-card reveal-on-scroll">
+                        <div class="feature-icon">🎯</div>
+                        <h3 class="feature-title">Навчання через гру</h3>
+                        <p class="feature-text">Розв'язуйте рівняння, щоб відкривати двері, перемагати ворогів та збирати скарби. Математика ще ніколи не була такою цікавою!</p>
+                    </article>
+                    <article class="feature-card reveal-on-scroll">
+                        <div class="feature-icon">📈</div>
+                        <h3 class="feature-title">Адаптивна складність</h3>
+                        <p class="feature-text">Три рівні складності: від простих прикладів до квадратних рівнянь. Гра росте разом з вашими знаннями.</p>
+                    </article>
+                    <article class="feature-card reveal-on-scroll">
+                        <div class="feature-icon">🏆</div>
+                        <h3 class="feature-title">Система досягнень</h3>
+                        <p class="feature-text">Збирайте медалі, змагайтеся з друзями у таблиці лідерів та відстежуйте свій прогрес у навчанні.</p>
+                    </article>
+                    <article class="feature-card reveal-on-scroll">
+                        <div class="feature-icon">📚</div>
+                        <h3 class="feature-title">Навчальні матеріали</h3>
+                        <p class="feature-text">Кожна неправильна відповідь — це можливість навчитися. Детальні пояснення та підказки допоможуть зрозуміти тему.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Як це працює -->
+        <section class="how-it-works section" id="howItWorks">
+            <div class="container">
+                <h2 class="section-title">Як це <span class="accent">працює</span>?</h2>
+                <div class="timeline">
+                    <div class="timeline-item reveal-on-scroll">
+                        <div class="timeline-number">1</div>
+                        <div class="timeline-content">
+                            <h3>Обери рівень складності</h3>
+                            <p>Легкий, середній або складний — почни з комфортного рівня і рухайся далі, коли будеш готовий.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item reveal-on-scroll">
+                        <div class="timeline-number">2</div>
+                        <div class="timeline-content">
+                            <h3>Керуй персонажем</h3>
+                            <p>Використовуй стрілки або WASD, щоб бігати, стрибати по платформах та уникати перешкод.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item reveal-on-scroll">
+                        <div class="timeline-number">3</div>
+                        <div class="timeline-content">
+                            <h3>Розв'язуй задачі</h3>
+                            <p>На шляху зустрічаються математичні ворота. Правильна відповідь — прохід далі, неправильна — втрата життя.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item reveal-on-scroll">
+                        <div class="timeline-number">4</div>
+                        <div class="timeline-content">
+                            <h3>Збирай нагороди</h3>
+                            <p>Монети, зірки, досягнення — чим більше правильних відповідей, тим більше нагород!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Відгуки -->
+        <section class="reviews section" id="reviews">
+            <div class="container">
+                <h2 class="section-title">Що кажуть <span class="accent">гравці</span></h2>
+                <div class="carousel" id="carousel">
+                    <div class="carousel-track" id="carouselTrack">
+                        <div class="review-card">
+                            <div class="review-avatar">👩‍🎓</div>
+                            <div class="review-stars">★★★★★</div>
+                            <p class="review-text">«Нарешті я зрозуміла дроби! Коли треба швидко розв'язати задачу, щоб не впасти в прірву — мотивація зашкалює 😄»</p>
+                            <p class="review-author">— Олена, 8 клас</p>
+                        </div>
+                        <div class="review-card">
+                            <div class="review-avatar">👨‍💻</div>
+                            <div class="review-stars">★★★★★</div>
+                            <p class="review-text">«Проходив гру з другом на перегонки — хто більше рівнів пройде за годину. Не помітили, як вивчили квадратні рівняння!»</p>
+                            <p class="review-author">— Максим, 9 клас</p>
+                        </div>
+                        <div class="review-card">
+                            <div class="review-avatar">👩‍🏫</div>
+                            <div class="review-stars">★★★★☆</div>
+                            <p class="review-text">«Використовую MathQuest на уроках як додатковий інструмент. Діти в захваті, а головне — результати покращились!»</p>
+                            <p class="review-author">— Ірина Петрівна, вчитель</p>
+                        </div>
+                        <div class="review-card">
+                            <div class="review-avatar">👦</div>
+                            <div class="review-stars">★★★★★</div>
+                            <p class="review-text">«Найкраща гра для підготовки до контрольної! Граю щодня по 20 хвилин і оцінки реально стали кращі.»</p>
+                            <p class="review-author">— Денис, 7 клас</p>
+                        </div>
+                        <div class="review-card">
+                            <div class="review-avatar">👧</div>
+                            <div class="review-stars">★★★★★</div>
+                            <p class="review-text">«Обожнюю збирати досягнення! Вже отримала "Повелитель рівнянь" та "Дробова королева". Залишилось ще 5!»</p>
+                            <p class="review-author">— Софія, 8 клас</p>
+                        </div>
+                    </div>
+                    <div class="carousel-controls">
+                        <button class="carousel-btn carousel-btn-prev" id="carouselPrev" aria-label="Попередній відгук">←</button>
+                        <div class="carousel-dots" id="carouselDots"></div>
+                        <button class="carousel-btn carousel-btn-next" id="carouselNext" aria-label="Наступний відгук">→</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Статистика -->
+        <section class="stats section" id="stats">
+            <div class="container">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="1547">0</span>
+                        <span class="stat-label">Гравців</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="230">0</span>
+                        <span class="stat-label">Задач у базі</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="54">0</span>
+                        <span class="stat-label">Рівнів</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="98">0</span>
+                        <span class="stat-suffix">%</span>
+                        <span class="stat-label">Задоволених</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3 class="footer-title">
+                        <span class="logo-icon">🧮</span> MathQuest
+                    </h3>
+                    <p class="footer-description">Навчальний математичний платформер, що перетворює вивчення математики на захоплюючу пригоду.</p>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-title">Навігація</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html" title="Головна">Головна</a></li>
+                        <li><a href="game.html" title="Гра">Гра</a></li>
+                        <li><a href="characters.html" title="Персонажі">Персонажі</a></li>
+                        <li><a href="world.html" title="Світ">Ігровий світ</a></li>
+                        <li><a href="gallery.html" title="Галерея">Галерея</a></li>
+                        <li><a href="feedback.html" title="Тест">Тест</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-title">Соціальні мережі</h3>
+                    <div class="social-links">
+                        <a href="#" class="social-link" title="YouTube" aria-label="YouTube">
+                            <span class="social-icon social-yt">▶</span>
+                        </a>
+                        <a href="#" class="social-link" title="Instagram" aria-label="Instagram">
+                            <span class="social-icon social-ig">📷</span>
+                        </a>
+                        <a href="#" class="social-link" title="Telegram" aria-label="Telegram">
+                            <span class="social-icon social-tg">✈</span>
+                        </a>
+                        <a href="#" class="social-link" title="GitHub" aria-label="GitHub">
+                            <span class="social-icon social-gh">⌨</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© <span id="currentYear"></span> MathQuest. Усі права захищено.</p>
+            </div>
+        </div>
+        <button class="scroll-top" id="scrollTop" title="Прокрутити вгору" aria-label="Вгору">↑</button>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

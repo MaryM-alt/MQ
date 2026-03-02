@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MathQuest — персонажі гри, союзники та вороги">
+    <meta name="author" content="MathQuest Team">
+    <title>MathQuest — Персонажі</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <style>
+        /* ============================================
+           Стилі сторінки персонажів
+           ============================================ */
+        .characters-page {
+            padding-top: calc(var(--header-height) + var(--space-xl));
+            padding-bottom: var(--space-2xl);
+        }
+
+        /* --- Фільтри --- */
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xl);
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-xl);
+            border: 2px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* --- Головний герой --- */
+        .hero-character {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--border);
+            overflow: hidden;
+            margin-bottom: var(--space-2xl);
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 0;
+        }
+
+        .hero-character-visual {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl);
+            min-height: 350px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* CSS-арт персонажа */
+        .pixel-hero {
+            width: 120px;
+            height: 160px;
+            position: relative;
+        }
+
+        .pixel-hero .head {
+            width: 80px;
+            height: 70px;
+            background: #a29bfe;
+            border-radius: 10px 10px 5px 5px;
+            position: absolute;
+            top: 0;
+            left: 20px;
+        }
+
+        .pixel-hero .eye {
+            width: 16px;
+            height: 16px;
+            background: #fff;
+            border-radius: 3px;
+            position: absolute;
+            top: 22px;
+        }
+
+        .pixel-hero .eye.left { left: 35px; }
+        .pixel-hero .eye.right { left: 69px; }
+
+        .pixel-hero .eye::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #2d3436;
+            border-radius: 2px;
+            position: absolute;
+            top: 4px;
+            left: 4px;
+        }
+
+        .pixel-hero .mouth {
+            width: 20px;
+            height: 6px;
+            background: #2d3436;
+            border-radius: 0 0 4px 4px;
+            position: absolute;
+            top: 48px;
+            left: 50px;
+        }
+
+        .pixel-hero .body {
+            width: 60px;
+            height: 50px;
+            background: #6c5ce7;
+            border-radius: 5px;
+            position: absolute;
+            top: 72px;
+            left: 30px;
+        }
+
+        .pixel-hero .leg {
+            width: 22px;
+            height: 35px;
+            background: #5a4bd1;
+            border-radius: 0 0 5px 5px;
+            position: absolute;
+            top: 122px;
+        }
+
+        .pixel-hero .leg.left { left: 32px; }
+        .pixel-hero .leg.right { left: 66px; }
+
+        .pixel-hero .arm {
+            width: 14px;
+            height: 40px;
+            background: #6c5ce7;
+            border-radius: 5px;
+            position: absolute;
+            top: 78px;
+        }
+
+        .pixel-hero .arm.left { left: 16px; transform: rotate(10deg); }
+        .pixel-hero .arm.right { left: 90px; transform: rotate(-10deg); }
+
+        /* Частинки навколо героя */
+        .hero-character-visual .hero-sparkle {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 1.5rem;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .hero-character-info {
+            padding: var(--space-xl);
+        }
+
+        .hero-character-info h2 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: var(--space-xs);
+        }
+
+        .hero-nickname {
+            color: var(--primary);
+            font-weight: 600;
+            font-style: italic;
+            margin-bottom: var(--space-md);
+            display: block;
+        }
+
+        .hero-bio {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: var(--space-lg);
+        }
+
+        /* Прогрес-бари */
+        .stats-bars {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .stat-bar-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .stat-bar-label {
+            width: 110px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .stat-bar-track {
+            flex: 1;
+            height: 14px;
+            background: var(--bg-tertiary);
+            border-radius: 7px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            border-radius: 7px;
+            width: 0;
+            transition: width 1.5s ease;
+            position: relative;
+        }
+
+        .stat-bar-fill.strength { background: linear-gradient(90deg, #e17055, #d63031); }
+        .stat-bar-fill.intellect { background: linear-gradient(90deg, #6c5ce7, #a29bfe); }
+        .stat-bar-fill.speed { background: linear-gradient(90deg, #00cec9, #81ecec); }
+        .stat-bar-fill.endurance { background: linear-gradient(90deg, #00b894, #55efc4); }
+
+        .stat-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 7px 7px 0 0;
+        }
+
+        .stat-bar-value {
+            width: 45px;
+            text-align: right;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        /* --- Картки союзників (з перевертанням) --- */
+        .allies-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-lg);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .ally-card {
+            perspective: 1000px;
+            height: 380px;
+            cursor: pointer;
+        }
+
+        .ally-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s ease;
+            transform-style: preserve-3d;
+        }
+
+        .ally-card:hover .ally-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .ally-card-front,
+        .ally-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--border);
+            overflow: hidden;
+        }
+
+        .ally-card-front {
+            background: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl);
+            text-align: center;
+        }
+
+        .ally-avatar {
+            font-size: 5rem;
+            margin-bottom: var(--space-md);
+        }
+
+        .ally-card-front h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: var(--space-xs);
+        }
+
+        .ally-role {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .ally-flip-hint {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: var(--space-md);
+        }
+
+        .ally-card-back {
+            background: var(--bg-secondary);
+            transform: rotateY(180deg);
+            padding: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .ally-card-back h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            color: var(--primary);
+        }
+
+        .ally-card-back p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: var(--space-sm);
+            font-size: 0.9rem;
+        }
+
+        .ally-ability {
+            background: rgba(108, 92, 231, 0.08);
+            padding: var(--space-md);
+            border-radius: var(--radius-sm);
+            border-left: 4px solid var(--primary);
+            margin-top: var(--space-sm);
+        }
+
+        .ally-ability strong {
+            color: var(--primary);
+        }
+
+        /* --- Сітка ворогів --- */
+        .enemies-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .enemies-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .enemy-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border);
+            overflow: hidden;
+            transition: all var(--transition-normal);
+            cursor: pointer;
+        }
+
+        .enemy-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .enemy-card-header {
+            padding: var(--space-lg);
+            text-align: center;
+            position: relative;
+        }
+
+        .enemy-avatar {
+            font-size: 3.5rem;
+            margin-bottom: var(--space-sm);
+            display: block;
+        }
+
+        .enemy-card-header h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .threat-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: var(--space-sm);
+        }
+
+        .threat-low { background: rgba(0, 184, 148, 0.15); color: #00b894; }
+        .threat-medium { background: rgba(253, 203, 110, 0.2); color: #e67e22; }
+        .threat-high { background: rgba(225, 112, 85, 0.15); color: #e17055; }
+        .threat-boss { background: rgba(108, 92, 231, 0.15); color: #6c5ce7; }
+
+        /* Tooltip */
+        .enemy-info-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            cursor: help;
+        }
+
+        .enemy-info-icon .tooltip {
+            display: none;
+            position: absolute;
+            top: 30px;
+            right: 0;
+            width: 200px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: var(--space-sm);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            box-shadow: 0 5px 15px var(--shadow);
+            z-index: 10;
+            line-height: 1.5;
+        }
+
+        .enemy-info-icon:hover .tooltip {
+            display: block;
+        }
+
+        .enemy-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            padding: 0 var(--space-lg);
+            background: var(--bg-primary);
+            border-top: 0 solid var(--border);
+        }
+
+        .enemy-card.expanded .enemy-details {
+            max-height: 300px;
+            padding: var(--space-lg);
+            border-top: 1px solid var(--border);
+        }
+
+        .enemy-details p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-size: 0.9rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .enemy-weakness {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: rgba(0, 184, 148, 0.1);
+            color: var(--success);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: var(--space-sm);
+        }
+
+        .enemy-expand-hint {
+            text-align: center;
+            padding: var(--space-sm);
+            color: var(--text-light);
+            font-size: 0.8rem;
+            transition: all var(--transition-fast);
+        }
+
+        .enemy-card:hover .enemy-expand-hint {
+            color: var(--primary);
+        }
+
+        .enemy-card.expanded .enemy-expand-hint {
+            display: none;
+        }
+
+        /* --- Фінальний бос --- */
+        .boss-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .boss-card {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: var(--radius-lg);
+            border: 2px solid #6c5ce7;
+            overflow: hidden;
+            position: relative;
+            padding: var(--space-2xl);
+            text-align: center;
+            color: #fff;
+        }
+
+        .boss-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(108, 92, 231, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Анімовані частинки */
+        .boss-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .boss-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .boss-avatar {
+            font-size: 6rem;
+            display: block;
+            margin-bottom: var(--space-lg);
+            position: relative;
+            z-index: 1;
+            animation: heartBeat 2s ease-in-out infinite;
+        }
+
+        .boss-card h2 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: var(--space-sm);
+            position: relative;
+            z-index: 1;
+            color: #e17055;
+        }
+
+        .boss-card .boss-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: var(--space-lg);
+            position: relative;
+            z-index: 1;
+        }
+
+        .boss-card .boss-description {
+            max-width: 600px;
+            margin: 0 auto var(--space-lg);
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+            position: relative;
+            z-index: 1;
+        }
+
+        .boss-stats {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-xl);
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+
+        .boss-stat {
+            text-align: center;
+        }
+
+        .boss-stat-value {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: var(--accent-light);
+            margin-bottom: 4px;
+        }
+
+        .boss-stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- Порівняння персонажів --- */
+        .compare-section {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: var(--space-xl);
+        }
+
+        .compare-section h2 {
+            text-align: center;
+            font-size: 1.4rem;
+            margin-bottom: var(--space-lg);
+        }
+
+        .compare-selects {
+            display: flex;
+            gap: var(--space-lg);
+            justify-content: center;
+            margin-bottom: var(--space-lg);
+            flex-wrap: wrap;
+        }
+
+        .compare-select-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            align-items: center;
+        }
+
+        .compare-select-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .compare-select {
+            padding: 10px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            min-width: 200px;
+            cursor: pointer;
+            transition: border-color var(--transition-fast);
+        }
+
+        .compare-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .compare-table {
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+            border-collapse: collapse;
+        }
+
+        .compare-table th {
+            padding: 12px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            font-size: 1rem;
+        }
+
+        .compare-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .compare-table tr:nth-child(even) {
+            background: var(--bg-primary);
+        }
+
+        .compare-table .stat-name {
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .compare-higher {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .compare-lower {
+            color: var(--danger);
+        }
+
+        /* --- Картки ховаються/з'являються при фільтрації --- */
+        .character-item {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .character-item.hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+        }
+
+        /* --- Адаптивність --- */
+        @media (max-width: 992px) {
+            .hero-character {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-character-visual {
+                min-height: 250px;
+            }
+
+            .enemies-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .allies-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ally-card {
+                height: 340px;
+            }
+
+            .enemies-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .boss-stats {
+                gap: var(--space-md);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-character-info {
+                padding: var(--space-md);
+            }
+
+            .hero-character-info h2 {
+                font-size: 1.4rem;
+            }
+
+            .stat-bar-label {
+                width: 80px;
+                font-size: 0.8rem;
+            }
+
+            .boss-card {
+                padding: var(--space-lg);
+            }
+
+            .boss-avatar {
+                font-size: 4rem;
+            }
+
+            .boss-card h2 {
+                font-size: 1.3rem;
+            }
+
+            .compare-selects {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Кастомний скролбар */
+        .characters-page::-webkit-scrollbar {
+            width: 8px;
+        }
+        .characters-page::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        .characters-page::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Навігація -->
+    <header class="header" id="header">
+        <nav class="nav container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">🧮</span>
+                <span class="logo-text">MathQuest</span>
+            </a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link">Головна</a></li>
+                <li><a href="game.html" class="nav-link">Гра</a></li>
+                <li><a href="characters.html" class="nav-link active">Персонажі</a></li>
+                <li><a href="world.html" class="nav-link">Світ</a></li>
+                <li><a href="gallery.html" class="nav-link">Галерея</a></li>
+                <li><a href="feedback.html" class="nav-link">Тест</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" title="Змінити тему">
+                    <span class="theme-icon-light">☀️</span>
+                    <span class="theme-icon-dark">🌙</span>
+                </button>
+                <button class="burger" id="burger" aria-label="Меню">
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="characters-page">
+        <div class="container">
+            <h1 class="section-title">Персонажі <span class="accent">MathQuest</span></h1>
+            <p class="section-description">Дізнайся більше про героїв, союзників та ворогів ігрового світу</p>
+
+            <!-- Фільтри -->
+            <div class="filter-bar" id="filterBar">
+                <button class="filter-btn active" data-filter="all">Усі</button>
+                <button class="filter-btn" data-filter="hero">Герой</button>
+                <button class="filter-btn" data-filter="ally">Союзники</button>
+                <button class="filter-btn" data-filter="enemy">Вороги</button>
+                <button class="filter-btn" data-filter="boss">Боси</button>
+            </div>
+
+            <!-- Головний герой -->
+            <section class="hero-character character-item reveal-on-scroll" data-type="hero">
+                <div class="hero-character-visual">
+                    <div class="pixel-hero">
+                        <div class="head"></div>
+                        <div class="eye left"></div>
+                        <div class="eye right"></div>
+                        <div class="mouth"></div>
+                        <div class="body"></div>
+                        <div class="arm left"></div>
+                        <div class="arm right"></div>
+                        <div class="leg left"></div>
+                        <div class="leg right"></div>
+                    </div>
+                    <span class="hero-sparkle" style="top: 20%; left: 15%; animation-delay: 0s;">✦</span>
+                    <span class="hero-sparkle" style="top: 60%; left: 80%; animation-delay: 1.5s;">✧</span>
+                    <span class="hero-sparkle" style="top: 80%; left: 25%; animation-delay: 3s;">∗</span>
+                </div>
+                <div class="hero-character-info">
+                    <h2>Алекс Формулов</h2>
+                    <span class="hero-nickname">«Розв'язувач рівнянь»</span>
+                    <p class="hero-bio">
+                        Колишній звичайний школяр, який одного дня випадково потрапив у Цифросвіт —
+                        паралельний вимір, де все підпорядковується законам математики. Щоб повернутися
+                        додому, Алекс мусить пройти всі рівні та перемогти Хаос-Лорда, що загрожує
+                        знищити баланс між числами та операціями. Кожне розв'язане рівняння робить
+                        Алекса сильнішим і відкриває нові шляхи.
+                    </p>
+                    <div class="stats-bars">
+                        <div class="stat-bar-item">
+                            <span class="stat-bar-label">💪 Сила</span>
+                            <div class="stat-bar-track">
+                                <div class="stat-bar-fill strength" data-fill="80" style="width: 0;"></div>
+                            </div>
+                            <span class="stat-bar-value">80%</span>
+                        </div>
+                        <div class="stat-bar-item">
+                            <span class="stat-bar-label">🧠 Інтелект</span>
+                            <div class="stat-bar-track">
+                                <div class="stat-bar-fill intellect" data-fill="100" style="width: 0;"></div>
+                            </div>
+                            <span class="stat-bar-value">100%</span>
+                        </div>
+                        <div class="stat-bar-item">
+                            <span class="stat-bar-label">⚡ Швидкість</span>
+                            <div class="stat-bar-track">
+                                <div class="stat-bar-fill speed" data-fill="60" style="width: 0;"></div>
+                            </div>
+                            <span class="stat-bar-value">60%</span>
+                        </div>
+                        <div class="stat-bar-item">
+                            <span class="stat-bar-label">🛡️ Витривалість</span>
+                            <div class="stat-bar-track">
+                                <div class="stat-bar-fill endurance" data-fill="70" style="width: 0;"></div>
+                            </div>
+                            <span class="stat-bar-value">70%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Союзники -->
+            <h2 class="section-title" style="font-size: 1.6rem; margin-bottom: var(--space-lg);">🤝 Союзники</h2>
+            <div class="allies-grid">
+                <div class="ally-card character-item reveal-on-scroll" data-type="ally">
+                    <div class="ally-card-inner">
+                        <div class="ally-card-front">
+                            <div class="ally-avatar">🧙‍♀️</div>
+                            <h3>Професорка Тета</h3>
+                            <span class="ally-role">Наставниця з алгебри</span>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem;">Мудра чарівниця, що перетворює складні рівняння на прості.</p>
+                            <span class="ally-flip-hint">🔄 Наведіть для деталей</span>
+                        </div>
+                        <div class="ally-card-back">
+                            <h3>Професорка Тета</h3>
+                            <p>Колись була головним математиком Цифросвіту. Після вторгнення Хаос-Лорда втратила більшу частину своїх сил, але залишила знання.</p>
+                            <p>Тета з'являється перед складними рівнями та дає Алексу підказки щодо типів задач, що чекають попереду.</p>
+                            <div class="ally-ability">
+                                <strong>🌟 Здатність:</strong> «Промінь знань» — при активації показує покрокове розв'язання поточної задачі.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ally-card character-item reveal-on-scroll" data-type="ally">
+                    <div class="ally-card-inner">
+                        <div class="ally-card-front">
+                            <div class="ally-avatar">🤖</div>
+                            <h3>Робот Каль-Q</h3>
+                            <span class="ally-role">Помічник-калькулятор</span>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem;">Вірний механічний друг з вбудованим калькулятором.</p>
+                            <span class="ally-flip-hint">🔄 Наведіть для деталей</span>
+                        </div>
+                        <div class="ally-card-back">
+                            <h3>Робот Каль-Q</h3>
+                            <p>Створений давніми математиками як ідеальний обчислювальний помічник. Після катастрофи його пам'ять пошкоджена, тому він іноді помиляється.</p>
+                            <p>Супроводжує Алекса на всіх рівнях, збираючи монети та відволікаючи ворогів.</p>
+                            <div class="ally-ability">
+                                <strong>🌟 Здатність:</strong> «Швидкий підрахунок» — миттєво обчислює один арифметичний вираз за рівень.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вороги -->
+            <section class="enemies-section">
+                <h2 class="section-title" style="font-size: 1.6rem; margin-bottom: var(--space-lg);">👾 Бестіарій</h2>
+                <div class="enemies-grid" id="enemiesGrid">
+                    <!-- Ворог 1 -->
+                    <div class="enemy-card character-item" data-type="enemy">
+                        <div class="enemy-card-header">
+                            <div class="enemy-info-icon">ℹ️
+                                <div class="tooltip">Патрулює платформи. Уникайте прямого контакту або стрибніть зверху.</div>
+                            </div>
+                            <span class="enemy-avatar">🐛</span>
+                            <h3>Помилкус</h3>
+                            <span class="threat-badge threat-low">Низька загроза</span>
+                        </div>
+                        <div class="enemy-details">
+                            <p>Маленька комаха, народжена з арифметичних помилок. Повзає по платформах і заважає проходженню. Не дуже небезпечна сама по собі, але може збити з пантелику.</p>
+                            <span class="enemy-weakness">🎯 Слабкість: Додавання і віднімання</span>
+                        </div>
+                        <div class="enemy-expand-hint">Натисніть для деталей ↓</div>
+                    </div>
+
+                    <!-- Ворог 2 -->
+                    <div class="enemy-card character-item" data-type="enemy">
+                        <div class="enemy-card-header">
+                            <div class="enemy-info-icon">ℹ️
+                                <div class="tooltip">Стріляє дробами. Потрібно вирішити задачу на дроби, щоб знешкодити.</div>
+                            </div>
+                            <span class="enemy-avatar">🦂</span>
+                            <h3>Дробозавр</h3>
+                            <span class="threat-badge threat-medium">Середня загроза</span>
+                        </div>
+                        <div class="enemy-details">
+                            <p>Хижак, що живиться нерозв'язаними дробами. Його панцир складається з чисельників та знаменників, які постійно змінюються. Швидкий та агресивний.</p>
+                            <span class="enemy-weakness">🎯 Слабкість: Дроби та спільний знаменник</span>
+                        </div>
+                        <div class="enemy-expand-hint">Натисніть для деталей ↓</div>
+                    </div>
+
+                    <!-- Ворог 3 -->
+                    <div class="enemy-card character-item" data-type="enemy">
+                        <div class="enemy-card-header">
+                            <div class="enemy-info-icon">ℹ️
+                                <div class="tooltip">Створює обманливі числа. Перевіряйте кожну відповідь двічі!</div>
+                            </div>
+                            <span class="enemy-avatar">👻</span>
+                            <h3>Мінус-Привид</h3>
+                            <span class="threat-badge threat-medium">Середня загроза</span>
+                        </div>
+                        <div class="enemy-details">
+                            <p>Привид, що виникає з від'ємних чисел. Здатний перетворювати плюси на мінуси і навпаки, створюючи хаос у рівняннях. Проходить крізь стіни.</p>
+                            <span class="enemy-weakness">🎯 Слабкість: Правила роботи зі знаками</span>
+                        </div>
+                        <div class="enemy-expand-hint">Натисніть для деталей ↓</div>
+                    </div>
+
+                    <!-- Ворог 4 -->
+                    <div class="enemy-card character-item" data-type="enemy">
+                        <div class="enemy-card-header">
+                            <div class="enemy-info-icon">ℹ️
+                                <div class="tooltip">Множиться при неправильних відповідях! Будьте точними.</div>
+                            </div>
+                            <span class="enemy-avatar">🧬</span>
+                            <h3>Множник X</h3>
+                            <span class="threat-badge threat-high">Висока загроза</span>
+                        </div>
+                        <div class="enemy-details">
+                            <p>Небезпечна сутність, що здатна клонувати себе. За кожну помилку гравця створює свою копію. Єдиний спосіб зменшити їх кількість — правильно розв'язувати рівняння з множенням.</p>
+                            <span class="enemy-weakness">🎯 Слабкість: Множення та ділення</span>
+                        </div>
+                        <div class="enemy-expand-hint">Натисніть для деталей ↓</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Фінальний бос -->
+            <section class="boss-section character-item" data-type="boss">
+                <div class="boss-card">
+                    <div class="boss-particles">
+                        <div class="boss-particle" style="left: 10%; top: 20%; animation-delay: 0s;"></div>
+                        <div class="boss-particle" style="left: 80%; top: 30%; animation-delay: 1s;"></div>
+                        <div class="boss-particle" style="left: 30%; top: 70%; animation-delay: 2s;"></div>
+                        <div class="boss-particle" style="left: 70%; top: 80%; animation-delay: 0.5s;"></div>
+                        <div class="boss-particle" style="left: 50%; top: 10%; animation-delay: 1.5s;"></div>
+                        <div class="boss-particle" style="left: 90%; top: 60%; animation-delay: 2.5s;"></div>
+                    </div>
+
+                    <span class="boss-avatar">🐉</span>
+                    <h2>Хаос-Лорд Ділімус</h2>
+                    <p class="boss-subtitle">Повелитель математичного хаосу</p>
+                    <p class="boss-description">
+                        Древня сутність, що прагне знищити порядок у Цифросвіті, перетворивши всі числа
+                        на ірраціональний хаос. Колись був великим математиком, але жадоба абсолютного знання
+                        зіпсувала його. Тепер він створює нерозв'язні рівняння та логічні парадокси,
+                        щоб ніхто не зміг його зупинити. Лише той, хто опанує всі розділи математики,
+                        зможе протистояти його силі.
+                    </p>
+                    <div class="boss-stats">
+                        <div class="boss-stat">
+                            <span class="boss-stat-value">999</span>
+                            <span class="boss-stat-label">Здоров'я</span>
+                        </div>
+                        <div class="boss-stat">
+                            <span class="boss-stat-value">95%</span>
+                            <span class="boss-stat-label">Інтелект</span>
+                        </div>
+                        <div class="boss-stat">
+                            <span class="boss-stat-value">∞</span>
+                            <span class="boss-stat-label">Хаос</span>
+                        </div>
+                        <div class="boss-stat">
+                            <span class="boss-stat-value">x²</span>
+                            <span class="boss-stat-label">Атака</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Порівняння персонажів -->
+            <section class="compare-section">
+                <h2>⚔️ Порівняння персонажів</h2>
+                <div class="compare-selects">
+                    <div class="compare-select-group">
+                        <label for="compareA">Персонаж 1</label>
+                        <select class="compare-select" id="compareA">
+                            <option value="">Оберіть...</option>
+                            <option value="alex">Алекс Формулов</option>
+                            <option value="teta">Професорка Тета</option>
+                            <option value="calq">Робот Каль-Q</option>
+                            <option value="pomilkus">Помилкус</option>
+                            <option value="drobozavr">Дробозавр</option>
+                            <option value="minus">Мінус-Привид</option>
+                            <option value="mnozhnik">Множник X</option>
+                            <option value="boss">Хаос-Лорд Ділімус</option>
+                        </select>
+                    </div>
+                    <div class="compare-select-group">
+                        <label for="compareB">Персонаж 2</label>
+                        <select class="compare-select" id="compareB">
+                            <option value="">Оберіть...</option>
+                            <option value="alex">Алекс Формулов</option>
+                            <option value="teta">Професорка Тета</option>
+                            <option value="calq">Робот Каль-Q</option>
+                            <option value="pomilkus">Помилкус</option>
+                            <option value="drobozavr">Дробозавр</option>
+                            <option value="minus">Мінус-Привид</option>
+                            <option value="mnozhnik">Множник X</option>
+                            <option value="boss">Хаос-Лорд Ділімус</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="compareResult"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© <span id="currentYear"></span> MathQuest. Усі права захищено.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        /* ============================================
+           Скрипти сторінки персонажів
+           ============================================ */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initStatBars();
+            initFilters();
+            initEnemyCards();
+            initCompare();
+        });
+
+        // --- Анімація прогрес-барів ---
+        function initStatBars() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const bars = entry.target.querySelectorAll('.stat-bar-fill');
+                        bars.forEach(bar => {
+                            const fill = bar.dataset.fill;
+                            setTimeout(() => {
+                                bar.style.width = fill + '%';
+                            }, 300);
+                        });
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.3 });
+
+            const statsSection = document.querySelector('.stats-bars');
+            if (statsSection) observer.observe(statsSection);
+        }
+
+        // --- Фільтрація персонажів ---
+        function initFilters() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const items = document.querySelectorAll('.character-item');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Активна кнопка
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filter = btn.dataset.filter;
+
+                    items.forEach(item => {
+                        if (filter === 'all' || item.dataset.type === filter) {
+                            item.classList.remove('hidden');
+                        } else {
+                            item.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+        }
+
+        // --- Розгортання карток ворогів ---
+        function initEnemyCards() {
+            document.querySelectorAll('.enemy-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    // Не розгортаємо при кліку на tooltip
+                    if (e.target.closest('.enemy-info-icon')) return;
+                    card.classList.toggle('expanded');
+                });
+            });
+        }
+
+        // --- Порівняння персонажів ---
+        const characterData = {
+            alex:      { name: 'Алекс Формулов', emoji: '🧑‍🎓', strength: 80, intellect: 100, speed: 60, endurance: 70, type: 'Герой' },
+            teta:      { name: 'Професорка Тета', emoji: '🧙‍♀️', strength: 30, intellect: 95,  speed: 40, endurance: 50, type: 'Союзник' },
+            calq:      { name: 'Робот Каль-Q',   emoji: '🤖', strength: 60, intellect: 90,  speed: 70, endurance: 85, type: 'Союзник' },
+            pomilkus:  { name: 'Помилкус',        emoji: '🐛', strength: 20, intellect: 15,  speed: 50, endurance: 30, type: 'Ворог' },
+            drobozavr: { name: 'Дробозавр',       emoji: '🦂', strength: 55, intellect: 40,  speed: 65, endurance: 60, type: 'Ворог' },
+            minus:     { name: 'Мінус-Привид',    emoji: '👻', strength: 40, intellect: 60,  speed: 80, endurance: 45, type: 'Ворог' },
+            mnozhnik:  { name: 'Множник X',        emoji: '🧬', strength: 70, intellect: 50,  speed: 55, endurance: 75, type: 'Ворог' },
+            boss:      { name: 'Хаос-Лорд Ділімус', emoji: '🐉', strength: 95, intellect: 95, speed: 70, endurance: 99, type: 'Бос' }
+        };
+
+        function initCompare() {
+            const selectA = document.getElementById('compareA');
+            const selectB = document.getElementById('compareB');
+            const result = document.getElementById('compareResult');
+
+            const update = () => {
+                const a = characterData[selectA.value];
+                const b = characterData[selectB.value];
+                if (!a || !b) {
+                    result.innerHTML = '<p style="text-align:center;color:var(--text-light);padding:var(--space-lg);">Оберіть двох персонажів для порівняння</p>';
+                    return;
+                }
+
+                const stats = ['strength', 'intellect', 'speed', 'endurance'];
+                const labels = { strength: '💪 Сила', intellect: '🧠 Інтелект', speed: '⚡ Швидкість', endurance: '🛡️ Витривалість' };
+
+                let rows = stats.map(stat => {
+                    const aVal = a[stat];
+                    const bVal = b[stat];
+                    const aClass = aVal > bVal ? 'compare-higher' : aVal < bVal ? 'compare-lower' : '';
+                    const bClass = bVal > aVal ? 'compare-higher' : bVal < aVal ? 'compare-lower' : '';
+                    return `<tr>
+                        <td class="stat-name">${labels[stat]}</td>
+                        <td class="${aClass}">${aVal}%</td>
+                        <td class="${bClass}">${bVal}%</td>
+                    </tr>`;
+                }).join('');
+
+                result.innerHTML = `
+                    <table class="compare-table">
+                        <thead>
+                            <tr>
+                                <th>Характеристика</th>
+                                <th>${a.emoji} ${a.name}</th>
+                                <th>${b.emoji} ${b.name}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="stat-name">Тип</td>
+                                <td>${a.type}</td>
+                                <td>${b.type}</td>
+                            </tr>
+                            ${rows}
+                        </tbody>
+                    </table>
+                `;
+            };
+
+            selectA.addEventListener('change', update);
+            selectB.addEventListener('change', update);
+            update();
+        }
+    </script>
+</body>
+</html>

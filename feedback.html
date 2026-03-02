@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MathQuest — тест з математики та форма зворотного зв'язку">
+    <meta name="author" content="MathQuest Team">
+    <title>MathQuest — Тест</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <style>
+        /* ============================================
+           Стилі сторінки тесту
+           ============================================ */
+        .feedback-page {
+            padding-top: calc(var(--header-height) + var(--space-xl));
+            padding-bottom: var(--space-2xl);
+        }
+
+        /* --- Тест --- */
+        .quiz-container {
+            max-width: 750px;
+            margin: 0 auto var(--space-2xl);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            padding: var(--space-lg);
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+
+        .quiz-header h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .quiz-timer {
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            background: rgba(255,255,255,0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        /* Прогрес */
+        .quiz-progress {
+            padding: var(--space-md) var(--space-lg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .quiz-progress-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-sm);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .quiz-progress-bar {
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .quiz-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        /* Навігація питань */
+        .quiz-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: var(--space-md) var(--space-lg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .quiz-nav-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .quiz-nav-dot:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .quiz-nav-dot.current {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .quiz-nav-dot.answered {
+            background: var(--success);
+            border-color: var(--success);
+            color: #fff;
+        }
+
+        .quiz-nav-dot.flagged::after {
+            content: '⚑';
+            position: absolute;
+            top: -6px;
+            right: -4px;
+            font-size: 0.6rem;
+        }
+
+        .quiz-nav-dot {
+            position: relative;
+        }
+
+        /* Питання */
+        .quiz-body {
+            padding: var(--space-xl) var(--space-lg);
+            min-height: 300px;
+        }
+
+        .quiz-question {
+            display: none;
+        }
+
+        .quiz-question.active {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-lg);
+            line-height: 1.7;
+        }
+
+        .question-type-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+            background: rgba(108, 92, 231, 0.1);
+            color: var(--primary);
+        }
+
+        .question-image {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto var(--space-lg);
+            display: block;
+            border-radius: var(--radius-md);
+            background: var(--bg-tertiary);
+            padding: var(--space-lg);
+            text-align: center;
+            font-size: 2.5rem;
+        }
+
+        /* Варіанти radio */
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: var(--bg-primary);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary-light);
+            background: rgba(108, 92, 231, 0.03);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary);
+            background: rgba(108, 92, 231, 0.06);
+        }
+
+        /* Кастомний radio */
+        .custom-radio {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .quiz-option.selected .custom-radio {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        .quiz-option.selected .custom-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+        /* Кастомний checkbox */
+        .custom-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            border: 2px solid var(--border);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .quiz-option.selected .custom-checkbox {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        .quiz-option.selected .custom-checkbox::after {
+            content: '✓';
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 900;
+        }
+
+        .option-text {
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        /* Введення тексту */
+        .quiz-text-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-align: center;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: border-color var(--transition-fast);
+        }
+
+        .quiz-text-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+        }
+
+        /* Drag-and-drop відповідність */
+        .match-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: var(--space-sm);
+            align-items: start;
+        }
+
+        .match-left, .match-right {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .match-arrows {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            align-items: center;
+            justify-content: center;
+            padding-top: 5px;
+        }
+
+        .match-arrow {
+            color: var(--text-light);
+            font-size: 1.2rem;
+        }
+
+        .match-item {
+            padding: 10px 14px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .match-item.left-item {
+            background: rgba(108, 92, 231, 0.05);
+            border-color: var(--primary-light);
+        }
+
+        .match-select {
+            padding: 8px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            width: 100%;
+            cursor: pointer;
+            transition: border-color var(--transition-fast);
+        }
+
+        .match-select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Прапорець "На перевірку" */
+        .flag-question {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-top: var(--space-lg);
+            padding-top: var(--space-md);
+            border-top: 1px solid var(--border);
+        }
+
+        .flag-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--warning);
+        }
+
+        .flag-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        /* Кнопки навігації */
+        .quiz-footer {
+            padding: var(--space-md) var(--space-lg);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+
+        .quiz-nav-btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .quiz-nav-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .quiz-nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .quiz-nav-btn.finish {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .quiz-nav-btn.finish:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+        }
+
+        /* --- Результати тесту --- */
+        .quiz-results {
+            display: none;
+            padding: var(--space-xl) var(--space-lg);
+        }
+
+        .quiz-results.visible {
+            display: block;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .results-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .results-grade {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            color: var(--primary);
+            margin: var(--space-md) 0;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+
+        .result-stat {
+            text-align: center;
+            padding: var(--space-md);
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+
+        .result-stat-value {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .result-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        /* Кругова діаграма результатів */
+        .result-circle-wrapper {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto var(--space-lg);
+            position: relative;
+        }
+
+        .result-circle-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .result-circle-percent {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            display: block;
+        }
+
+        .result-circle-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        /* Деталі відповідей */
+        .results-details {
+            margin-top: var(--space-xl);
+        }
+
+        .result-item {
+            padding: var(--space-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-sm);
+            background: var(--bg-primary);
+        }
+
+        .result-item.correct {
+            border-left: 4px solid var(--success);
+        }
+
+        .result-item.incorrect {
+            border-left: 4px solid var(--danger);
+        }
+
+        .result-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-sm);
+        }
+
+        .result-item-question {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .result-item-status {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .result-item-answer {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .result-item-answer .your-answer {
+            color: var(--danger);
+        }
+
+        .result-item-answer .correct-answer {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .result-explanation {
+            margin-top: var(--space-sm);
+            padding: var(--space-sm);
+            background: rgba(116, 185, 255, 0.08);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* --- Форма зворотного зв'язку --- */
+        .feedback-section {
+            max-width: 700px;
+            margin: 0 auto var(--space-2xl);
+        }
+
+        .feedback-form {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .form-label .required {
+            color: var(--danger);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all var(--transition-fast);
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+        }
+
+        .form-input.error, .form-textarea.error {
+            border-color: var(--danger);
+        }
+
+        .form-error {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .form-error.visible {
+            display: block;
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-textarea::-webkit-scrollbar {
+            width: 6px;
+        }
+        .form-textarea::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 3px;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .char-counter.warning {
+            color: var(--warning);
+        }
+
+        .char-counter.danger {
+            color: var(--danger);
+        }
+
+        /* Зірочки рейтингу */
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            direction: rtl;
+            justify-content: flex-end;
+        }
+
+        .star-btn {
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: none;
+            border: none;
+            color: var(--bg-tertiary);
+            padding: 0;
+        }
+
+        .star-btn:hover,
+        .star-btn.active {
+            color: var(--warning);
+            transform: scale(1.15);
+        }
+
+        .star-btn:hover ~ .star-btn {
+            color: var(--warning);
+        }
+
+        .star-rating-value {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Чекбокс згоди */
+        .consent-group {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-sm);
+        }
+
+        .consent-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .consent-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            line-height: 1.5;
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .form-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.3);
+        }
+
+        .form-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .form-submit .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        .form-submit.loading .spinner {
+            display: inline-block;
+        }
+
+        .form-submit.loading .btn-text {
+            display: none;
+        }
+
+        .form-success {
+            display: none;
+            text-align: center;
+            padding: var(--space-xl);
+        }
+
+        .form-success.visible {
+            display: block;
+            animation: scaleIn 0.4s ease;
+        }
+
+        .form-success .success-icon {
+            font-size: 4rem;
+            margin-bottom: var(--space-md);
+        }
+
+        .form-success h3 {
+            font-size: 1.3rem;
+            color: var(--success);
+            margin-bottom: var(--space-sm);
+        }
+
+        .form-success p {
+            color: var(--text-secondary);
+        }
+
+        /* --- FAQ --- */
+        .faq-section {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-sm);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-md) var(--space-lg);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+            user-select: none;
+        }
+
+        .faq-question:hover {
+            background: rgba(108, 92, 231, 0.03);
+        }
+
+        .faq-question h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .faq-toggle {
+            font-size: 1.2rem;
+            transition: transform var(--transition-normal);
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .faq-item.open .faq-toggle {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .faq-item.open .faq-answer {
+            max-height: 300px;
+        }
+
+        .faq-answer p {
+            padding: 0 var(--space-lg) var(--space-lg);
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-size: 0.9rem;
+        }
+
+        /* --- Адаптивність --- */
+        @media (max-width: 768px) {
+            .results-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .match-container {
+                grid-template-columns: 1fr;
+                gap: var(--space-sm);
+            }
+
+            .match-arrows {
+                flex-direction: row;
+                padding: 0;
+            }
+
+            .quiz-nav-dot {
+                width: 28px;
+                height: 28px;
+                font-size: 0.65rem;
+            }
+
+            .quiz-header h2 {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .quiz-body {
+                padding: var(--space-md);
+            }
+
+            .quiz-footer {
+                padding: var(--space-sm) var(--space-md);
+            }
+
+            .quiz-nav-btn {
+                padding: 8px 16px;
+                font-size: 0.8rem;
+            }
+
+            .question-text {
+                font-size: 1rem;
+            }
+
+            .results-stats {
+                grid-template-columns: 1fr 1fr;
+                gap: var(--space-sm);
+            }
+
+            .result-stat {
+                padding: var(--space-sm);
+            }
+
+            .result-stat-value {
+                font-size: 0.8rem;
+            }
+
+            .feedback-form {
+                padding: var(--space-md);
+            }
+
+            .star-btn {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Навігація -->
+    <header class="header" id="header">
+        <nav class="nav container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">🧮</span>
+                <span class="logo-text">MathQuest</span>
+            </a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link">Головна</a></li>
+                <li><a href="game.html" class="nav-link">Гра</a></li>
+                <li><a href="characters.html" class="nav-link">Персонажі</a></li>
+                <li><a href="world.html" class="nav-link">Світ</a></li>
+                <li><a href="gallery.html" class="nav-link">Галерея</a></li>
+                <li><a href="feedback.html" class="nav-link active">Тест</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" title="Змінити тему">
+                    <span class="theme-icon-light">☀️</span>
+                    <span class="theme-icon-dark">🌙</span>
+                </button>
+                <button class="burger" id="burger" aria-label="Меню">
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="feedback-page">
+        <div class="container">
+            <h1 class="section-title">Тест та <span class="accent">зворотний зв'язок</span></h1>
+            <p class="section-description">Перевір свої знання з математики та допоможи нам стати краще</p>
+
+            <!-- Тест -->
+            <div class="quiz-container" id="quizContainer">
+                <div class="quiz-header">
+                    <h2>📝 Математичний тест</h2>
+                    <div class="quiz-timer" id="quizTimer">⏱ 00:00</div>
+                </div>
+
+                <div class="quiz-progress">
+                    <div class="quiz-progress-text">
+                        <span id="quizProgressText">Питання 1 з 10</span>
+                        <span id="quizAnsweredCount">Відповідей: 0/10</span>
+                    </div>
+                    <div class="quiz-progress-bar">
+                        <div class="quiz-progress-fill" id="quizProgressFill" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <div class="quiz-nav" id="quizNav">
+                    <!-- Генерується JS -->
+                </div>
+
+                <div class="quiz-body" id="quizBody">
+                    <!-- Питання генеруються JS -->
+                </div>
+
+                <div class="quiz-footer">
+                    <button class="quiz-nav-btn" id="quizPrev" disabled>← Назад</button>
+                    <button class="quiz-nav-btn finish" id="quizFinish" style="display:none;">✅ Завершити тест</button>
+                    <button class="quiz-nav-btn" id="quizNext">Далі →</button>
+                </div>
+
+                <!-- Результати -->
+                <div class="quiz-results" id="quizResults"></div>
+            </div>
+
+            <!-- Форма зворотного зв'язку -->
+            <section class="feedback-section">
+                <h2 class="section-title" style="font-size:1.6rem; margin-bottom: var(--space-lg);">💬 Зворотний зв'язок</h2>
+
+                <div class="feedback-form" id="feedbackForm">
+                    <form id="contactForm" novalidate>
+                        <div class="form-group">
+                            <label class="form-label" for="fbName">Ім'я <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="fbName" placeholder="Ваше ім'я" required>
+                            <p class="form-error" id="fbNameError">Введіть ваше ім'я</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="fbEmail">Email <span class="required">*</span></label>
+                            <input type="email" class="form-input" id="fbEmail" placeholder="email@example.com" required>
+                            <p class="form-error" id="fbEmailError">Введіть коректний email</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="fbAge">Вік / Клас</label>
+                            <input type="number" class="form-input" id="fbAge" placeholder="Наприклад: 14" min="6" max="99" style="max-width:150px;">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Оцінка гри <span class="required">*</span></label>
+                            <div class="star-rating" id="starRating">
+                                <button type="button" class="star-btn" data-value="5">☆</button>
+                                <button type="button" class="star-btn" data-value="4">☆</button>
+                                <button type="button" class="star-btn" data-value="3">☆</button>
+                                <button type="button" class="star-btn" data-value="2">☆</button>
+                                <button type="button" class="star-btn" data-value="1">☆</button>
+                            </div>
+                            <p class="star-rating-value" id="starValue">Оберіть оцінку</p>
+                            <p class="form-error" id="fbRatingError">Оберіть оцінку від 1 до 5</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="fbBest">Що сподобалось найбільше?</label>
+                            <select class="form-select" id="fbBest">
+                                <option value="">Оберіть варіант...</option>
+                                <option value="game">Гра (платформер)</option>
+                                <option value="design">Дизайн сайту</option>
+                                <option value="learning">Навчальні матеріали</option>
+                                <option value="characters">Персонажі</option>
+                                <option value="quiz">Тест</option>
+                                <option value="other">Інше</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="fbComment">Побажання та коментарі</label>
+                            <textarea class="form-textarea" id="fbComment" placeholder="Напишіть ваші думки..." maxlength="500"></textarea>
+                            <p class="char-counter" id="charCounter">Залишилось 500 символів</p>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="consent-group">
+                                <input type="checkbox" class="consent-checkbox" id="fbConsent">
+                                <label class="consent-label" for="fbConsent">Я погоджуюсь на обробку моїх даних відповідно до політики конфіденційності <span class="required">*</span></label>
+                            </div>
+                            <p class="form-error" id="fbConsentError">Необхідно надати згоду</p>
+                        </div>
+
+                        <button type="submit" class="form-submit" id="formSubmit" disabled>
+                            <span class="btn-text">📨 Надіслати відгук</span>
+                            <span class="spinner"></span>
+                        </button>
+                    </form>
+
+                    <div class="form-success" id="formSuccess">
+                        <div class="success-icon">🎉</div>
+                        <h3>Дякуємо за відгук!</h3>
+                        <p>Ваша думка дуже важлива для нас. Ми обов'язково врахуємо ваші побажання!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ -->
+            <section class="faq-section">
+                <h2 class="section-title" style="font-size:1.6rem; margin-bottom: var(--space-lg);">❓ Часті питання</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question"><h4>Чи безкоштовна гра MathQuest?</h4><span class="faq-toggle">+</span></div>
+                    <div class="faq-answer"><p>Так! MathQuest повністю безкоштовна. Ми віримо, що якісна освіта має бути доступною для кожного.</p></div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><h4>Для якого віку підходить гра?</h4><span class="faq-toggle">+</span></div>
+                    <div class="faq-answer"><p>MathQuest розроблена для учнів 7-11 класів, але підходить для всіх, хто хоче покращити свої знання з математики.</p></div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><h4>Чи зберігається прогрес гри?</h4><span class="faq-toggle">+</span></div>
+                    <div class="faq-answer"><p>Так, рекорди та пройдені рівні зберігаються у вашому браузері (localStorage). При очищенні даних браузера прогрес може бути втрачений.</p></div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><h4>Як працює система оцінювання тесту?</h4><span class="faq-toggle">+</span></div>
+                    <div class="faq-answer"><p>Тест складається з 10 питань різних типів. Оцінка виставляється за 12-бальною шкалою пропорційно кількості правильних відповідей.</p></div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><h4>Чи можна пройти тест повторно?</h4><span class="faq-toggle">+</span></div>
+                    <div class="faq-answer"><p>Так! Після завершення тесту натисніть «Пройти ще раз». Питання та варіанти відповідей будуть перемішані.</p></div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><h4>Куди надсилаються мої результати?</h4><span class="faq-toggle">+</span></div>
+                    <div class="faq-answer"><p>Результати тесту та відгуки надсилаються у Google Таблицю вашого вчителя. Для цього потрібне інтернет-з'єднання.</p></div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><h4>Я знайшов помилку в грі. Що робити?</h4><span class="faq-toggle">+</span></div>
+                    <div class="faq-answer"><p>Будь ласка, опишіть помилку у формі зворотного зв'язку вище. Вкажіть, на якій сторінці та при яких діях виникла проблема.</p></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© <span id="currentYear"></span> MathQuest. Усі права захищено.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/quiz.js"></script>
+</body>
+</html>

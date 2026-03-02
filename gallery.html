@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MathQuest — галерея ігрових ілюстрацій, досягнення та таблиця лідерів">
+    <meta name="author" content="MathQuest Team">
+    <title>MathQuest — Галерея</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <style>
+        /* ============================================
+           Стилі сторінки галереї
+           ============================================ */
+        .gallery-page {
+            padding-top: calc(var(--header-height) + var(--space-xl));
+            padding-bottom: var(--space-2xl);
+        }
+
+        /* --- Фільтри галереї --- */
+        .gallery-filters {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+            flex-wrap: wrap;
+        }
+
+        .gallery-filter-btn {
+            padding: 8px 20px;
+            border-radius: var(--radius-xl);
+            border: 2px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .gallery-filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .gallery-filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* --- Masonry Gallery --- */
+        .gallery-grid {
+            columns: 4;
+            column-gap: var(--space-md);
+        }
+
+        .gallery-item {
+            break-inside: avoid;
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .gallery-item.hidden {
+            display: none;
+        }
+
+        /* CSS-art зображення (замість справжніх фото) */
+        .gallery-img {
+            width: 100%;
+            display: block;
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .css-art {
+            width: 100%;
+            aspect-ratio: var(--art-ratio, 4/3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+        }
+
+        .css-art.art-1 { background: linear-gradient(135deg, #6c5ce7, #a29bfe); --art-ratio: 4/3; }
+        .css-art.art-2 { background: linear-gradient(135deg, #00cec9, #81ecec); --art-ratio: 3/4; }
+        .css-art.art-3 { background: linear-gradient(135deg, #fdcb6e, #f39c12); --art-ratio: 1/1; }
+        .css-art.art-4 { background: linear-gradient(135deg, #e17055, #d63031); --art-ratio: 4/3; }
+        .css-art.art-5 { background: linear-gradient(135deg, #00b894, #55efc4); --art-ratio: 3/4; }
+        .css-art.art-6 { background: linear-gradient(135deg, #e84393, #fd79a8); --art-ratio: 4/3; }
+        .css-art.art-7 { background: linear-gradient(135deg, #1a1a2e, #16213e); --art-ratio: 1/1; }
+        .css-art.art-8 { background: linear-gradient(135deg, #74b9ff, #0984e3); --art-ratio: 4/3; }
+        .css-art.art-9 { background: linear-gradient(135deg, #fab1a0, #e17055); --art-ratio: 3/4; }
+        .css-art.art-10 { background: linear-gradient(135deg, #dfe6e9, #b2bec3); --art-ratio: 4/3; }
+        .css-art.art-11 { background: linear-gradient(135deg, #ffeaa7, #fdcb6e); --art-ratio: 1/1; }
+        .css-art.art-12 { background: linear-gradient(135deg, #55efc4, #00b894); --art-ratio: 3/4; }
+
+        .css-art .art-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 8px;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            font-size: 0.7rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* Overlay при наведенні */
+        .gallery-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(108, 92, 231, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+            border-radius: var(--radius-md);
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 30px var(--shadow-strong);
+        }
+
+        .gallery-overlay-icon {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: var(--space-sm);
+        }
+
+        .gallery-overlay-text {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 0 var(--space-sm);
+        }
+
+        /* --- Lightbox --- */
+        .lightbox-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 6000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: modalFadeIn 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .lightbox-content {
+            max-width: 80vw;
+            max-height: 80vh;
+            position: relative;
+            animation: scaleIn 0.3s ease;
+        }
+
+        .lightbox-image {
+            max-width: 100%;
+            max-height: 75vh;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 300px;
+            min-height: 250px;
+        }
+
+        .lightbox-caption {
+            text-align: center;
+            color: #fff;
+            margin-top: var(--space-md);
+            font-size: 1rem;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all var(--transition-fast);
+            border: none;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all var(--transition-fast);
+            border: none;
+        }
+
+        .lightbox-nav:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .lightbox-prev { left: -70px; }
+        .lightbox-next { right: -70px; }
+
+        .lightbox-counter {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+            margin-top: var(--space-sm);
+        }
+
+        /* --- Досягнення --- */
+        .achievements-section {
+            margin-top: var(--space-2xl);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-md);
+        }
+
+        .achievement-card {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            text-align: center;
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        .achievement-card.locked {
+            filter: grayscale(100%);
+            opacity: 0.6;
+        }
+
+        .achievement-card.locked:hover {
+            filter: grayscale(80%);
+            opacity: 0.75;
+        }
+
+        .achievement-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto var(--space-sm);
+            position: relative;
+        }
+
+        .achievement-icon.bronze { background: linear-gradient(135deg, #cd7f32, #daa520); }
+        .achievement-icon.silver { background: linear-gradient(135deg, #c0c0c0, #e8e8e8); }
+        .achievement-icon.gold { background: linear-gradient(135deg, #ffd700, #ffec8b); }
+        .achievement-icon.platinum { background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
+
+        .achievement-icon::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .achievement-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .achievement-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: var(--space-sm);
+        }
+
+        .achievement-status {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .achievement-status.unlocked {
+            background: rgba(0, 184, 148, 0.15);
+            color: var(--success);
+        }
+
+        .achievement-status.lock {
+            background: rgba(178, 190, 195, 0.15);
+            color: var(--text-light);
+        }
+
+        /* --- Прогрес --- */
+        .progress-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .progress-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .progress-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            text-align: center;
+        }
+
+        .progress-circle-wrapper {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto var(--space-md);
+            position: relative;
+        }
+
+        .progress-circle {
+            transform: rotate(-90deg);
+        }
+
+        .progress-circle-bg {
+            fill: none;
+            stroke: var(--bg-tertiary);
+            stroke-width: 8;
+        }
+
+        .progress-circle-fill {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s ease;
+        }
+
+        .progress-circle-fill.purple { stroke: var(--primary); }
+        .progress-circle-fill.green { stroke: var(--success); }
+        .progress-circle-fill.orange { stroke: var(--warning); }
+
+        .progress-percent {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .progress-label {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .progress-detail {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* --- Таблиця лідерів --- */
+        .leaderboard-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .leaderboard-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .leaderboard-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            padding: var(--space-lg);
+            color: #fff;
+            text-align: center;
+        }
+
+        .leaderboard-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .lb-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .lb-table th {
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: color var(--transition-fast);
+            user-select: none;
+        }
+
+        .lb-table th:hover {
+            color: var(--primary);
+        }
+
+        .lb-table th.sorted-asc::after { content: ' ↑'; color: var(--primary); }
+        .lb-table th.sorted-desc::after { content: ' ↓'; color: var(--primary); }
+
+        .lb-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .lb-table tr:nth-child(even) {
+            background: var(--bg-primary);
+        }
+
+        .lb-table tr:hover {
+            background: rgba(108, 92, 231, 0.05);
+        }
+
+        .lb-rank {
+            font-weight: 900;
+            width: 50px;
+        }
+
+        .lb-rank-1 { color: #ffd700; }
+        .lb-rank-2 { color: #c0c0c0; }
+        .lb-rank-3 { color: #cd7f32; }
+
+        .lb-name {
+            font-weight: 600;
+        }
+
+        .lb-score {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            color: var(--primary);
+        }
+
+        /* Кнопка поділитися */
+        .share-btn {
+            margin-top: var(--space-md);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: 10px 24px;
+            border-radius: var(--radius-xl);
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .share-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .share-message {
+            display: inline-block;
+            margin-left: var(--space-sm);
+            color: var(--success);
+            font-weight: 600;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .share-message.visible {
+            opacity: 1;
+        }
+
+        /* --- Адаптивність --- */
+        @media (max-width: 992px) {
+            .gallery-grid {
+                columns: 3;
+            }
+
+            .achievements-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .progress-cards {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .gallery-grid {
+                columns: 2;
+            }
+
+            .achievements-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .progress-cards {
+                grid-template-columns: 1fr;
+                max-width: 350px;
+                margin: 0 auto;
+            }
+
+            .lightbox-prev { left: 10px; }
+            .lightbox-next { right: 10px; }
+
+            .lightbox-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 1.5rem;
+            }
+
+            .lb-table th, .lb-table td {
+                padding: 10px 8px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .gallery-grid {
+                columns: 2;
+                column-gap: var(--space-sm);
+            }
+
+            .gallery-item {
+                margin-bottom: var(--space-sm);
+            }
+
+            .achievements-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: var(--space-sm);
+            }
+
+            .achievement-card {
+                padding: var(--space-md);
+            }
+
+            .achievement-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 1.4rem;
+            }
+
+            .achievement-name {
+                font-size: 0.75rem;
+            }
+
+            .achievement-desc {
+                font-size: 0.7rem;
+            }
+
+            .lightbox-content {
+                max-width: 95vw;
+            }
+
+            .lightbox-close {
+                top: -35px;
+                right: 5px;
+            }
+        }
+
+        /* CSS-only tooltip для досягнень */
+        .achievement-card[data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            white-space: nowrap;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .achievement-card[data-tooltip]:hover::before {
+            content: '';
+            position: absolute;
+            bottom: calc(100% + 2px);
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: var(--text-primary);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <!-- Навігація -->
+    <header class="header" id="header">
+        <nav class="nav container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">🧮</span>
+                <span class="logo-text">MathQuest</span>
+            </a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link">Головна</a></li>
+                <li><a href="game.html" class="nav-link">Гра</a></li>
+                <li><a href="characters.html" class="nav-link">Персонажі</a></li>
+                <li><a href="world.html" class="nav-link">Світ</a></li>
+                <li><a href="gallery.html" class="nav-link active">Галерея</a></li>
+                <li><a href="feedback.html" class="nav-link">Тест</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" title="Змінити тему">
+                    <span class="theme-icon-light">☀️</span>
+                    <span class="theme-icon-dark">🌙</span>
+                </button>
+                <button class="burger" id="burger" aria-label="Меню">
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="gallery-page">
+        <div class="container">
+            <h1 class="section-title">Галерея <span class="accent">MathQuest</span></h1>
+            <p class="section-description">Ілюстрації ігрового світу, персонажів та локацій</p>
+
+            <!-- Фільтри -->
+            <div class="gallery-filters" id="galleryFilters">
+                <button class="gallery-filter-btn active" data-filter="all">Усі</button>
+                <button class="gallery-filter-btn" data-filter="screenshot">Скріншоти</button>
+                <button class="gallery-filter-btn" data-filter="character">Персонажі</button>
+                <button class="gallery-filter-btn" data-filter="location">Локації</button>
+                <button class="gallery-filter-btn" data-filter="concept">Концепти</button>
+            </div>
+
+            <!-- Галерея -->
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Зображення генеруються JavaScript -->
+            </div>
+
+            <!-- Досягнення -->
+            <section class="achievements-section">
+                <h2 class="section-title" style="font-size:1.6rem; margin-bottom: var(--space-lg);">🏆 Досягнення</h2>
+                <div class="achievements-grid" id="achievementsGrid">
+                    <!-- Генеруються JavaScript -->
+                </div>
+            </section>
+
+            <!-- Прогрес -->
+            <section class="progress-section">
+                <h2 class="section-title" style="font-size:1.6rem; margin-bottom: var(--space-lg);">📊 Прогрес гравця</h2>
+                <div class="progress-cards" id="progressCards">
+                    <!-- Генеруються JavaScript -->
+                </div>
+            </section>
+
+            <!-- Таблиця лідерів -->
+            <section class="leaderboard-section">
+                <h2 class="section-title" style="font-size:1.6rem; margin-bottom: var(--space-lg);">🏅 Таблиця лідерів</h2>
+                <div class="leaderboard-container">
+                    <div class="leaderboard-header">
+                        <h3>🏆 Найкращі результати</h3>
+                    </div>
+                    <table class="lb-table" id="lbTable">
+                        <thead>
+                            <tr>
+                                <th data-sort="rank">#</th>
+                                <th data-sort="name">Гравець</th>
+                                <th data-sort="score">Рахунок</th>
+                                <th data-sort="correct">Правильних</th>
+                                <th data-sort="date">Дата</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lbBody">
+                            <!-- Генерується JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div style="text-align: center; margin-top: var(--space-md);">
+                    <button class="share-btn" id="shareBtn">📋 Поділитися результатом</button>
+                    <span class="share-message" id="shareMessage">✅ Скопійовано!</span>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© <span id="currentYear"></span> MathQuest. Усі права захищено.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        /* ============================================
+           Скрипти сторінки галереї
+           ============================================ */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initGallery();
+            initGalleryFilters();
+            initAchievements();
+            initProgress();
+            initLeaderboard();
+            initShare();
+        });
+
+        /* --- Дані галереї --- */
+        const galleryItems = [
+            { id: 1, title: 'Алекс — головний герой', category: 'character', art: 'art-1', emoji: '🧑‍🎓' },
+            { id: 2, title: 'Долина Арифметики', category: 'location', art: 'art-2', emoji: '🌱' },
+            { id: 3, title: 'Золоті монети', category: 'concept', art: 'art-3', emoji: '🪙' },
+            { id: 4, title: 'Бос Ділімус', category: 'character', art: 'art-4', emoji: '🐉' },
+            { id: 5, title: 'Озеро Дробів', category: 'location', art: 'art-5', emoji: '🌊' },
+            { id: 6, title: 'Професорка Тета', category: 'character', art: 'art-6', emoji: '🧙‍♀️' },
+            { id: 7, title: 'Нічний рівень', category: 'screenshot', art: 'art-7', emoji: '🌙' },
+            { id: 8, title: 'Математичні ворота', category: 'screenshot', art: 'art-8', emoji: '🚪' },
+            { id: 9, title: 'Вулкан Відсотків', category: 'location', art: 'art-9', emoji: '🌋' },
+            { id: 10, title: 'Робот Каль-Q', category: 'character', art: 'art-10', emoji: '🤖' },
+            { id: 11, title: 'Скарбниця знань', category: 'concept', art: 'art-11', emoji: '📦' },
+            { id: 12, title: 'Фінальна перемога', category: 'screenshot', art: 'art-12', emoji: '🎉' }
+        ];
+
+        /* --- Ініціалізація галереї --- */
+        function initGallery() {
+            const grid = document.getElementById('galleryGrid');
+            grid.innerHTML = '';
+
+            galleryItems.forEach((item, index) => {
+                const el = document.createElement('div');
+                el.className = 'gallery-item';
+                el.dataset.category = item.category;
+                el.dataset.index = index;
+
+                el.innerHTML = `
+                    <div class="gallery-img">
+                        <div class="css-art ${item.art}">
+                            ${item.emoji}
+                            <span class="art-label">${item.title}</span>
+                        </div>
+                    </div>
+                    <div class="gallery-overlay">
+                        <span class="gallery-overlay-icon">🔍</span>
+                        <span class="gallery-overlay-text">${item.title}</span>
+                    </div>
+                `;
+
+                el.addEventListener('click', () => openLightbox(index));
+                grid.appendChild(el);
+            });
+        }
+
+        /* --- Фільтри --- */
+        function initGalleryFilters() {
+            document.querySelectorAll('.gallery-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.gallery-filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filter = btn.dataset.filter;
+                    document.querySelectorAll('.gallery-item').forEach(item => {
+                        if (filter === 'all' || item.dataset.category === filter) {
+                            item.classList.remove('hidden');
+                        } else {
+                            item.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+        }
+
+        /* --- Lightbox --- */
+        let currentLightboxIndex = 0;
+
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            const item = galleryItems[index];
+
+            const overlay = document.createElement('div');
+            overlay.className = 'lightbox-overlay';
+            overlay.id = 'lightboxOverlay';
+
+            overlay.innerHTML = `
+                <div class="lightbox-content">
+                    <button class="lightbox-close" id="lightboxClose">×</button>
+                    <button class="lightbox-nav lightbox-prev" id="lightboxPrev">←</button>
+                    <button class="lightbox-nav lightbox-next" id="lightboxNext">→</button>
+                    <div class="lightbox-image">
+                        <div class="css-art ${item.art}" style="min-width:400px;min-height:300px;font-size:6rem;border-radius:var(--radius-md);">
+                            ${item.emoji}
+                        </div>
+                    </div>
+                    <p class="lightbox-caption" id="lightboxCaption">${item.title}</p>
+                    <p class="lightbox-counter" id="lightboxCounter">${index + 1} / ${galleryItems.length}</p>
+                </div>
+            `;
+
+            document.body.appendChild(overlay);
+            document.body.style.overflow = 'hidden';
+
+            // Обробники
+            document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+            document.getElementById('lightboxPrev').addEventListener('click', () => navigateLightbox(-1));
+            document.getElementById('lightboxNext').addEventListener('click', () => navigateLightbox(1));
+
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeLightbox();
+            });
+
+            document.addEventListener('keydown', lightboxKeyHandler);
+        }
+
+        function closeLightbox() {
+            const overlay = document.getElementById('lightboxOverlay');
+            if (overlay) {
+                overlay.remove();
+                document.body.style.overflow = '';
+                document.removeEventListener('keydown', lightboxKeyHandler);
+            }
+        }
+
+        function navigateLightbox(direction) {
+            currentLightboxIndex += direction;
+            if (currentLightboxIndex < 0) currentLightboxIndex = galleryItems.length - 1;
+            if (currentLightboxIndex >= galleryItems.length) currentLightboxIndex = 0;
+
+            const item = galleryItems[currentLightboxIndex];
+            const overlay = document.getElementById('lightboxOverlay');
+            if (!overlay) return;
+
+            const imageContainer = overlay.querySelector('.lightbox-image');
+            imageContainer.innerHTML = `
+                <div class="css-art ${item.art}" style="min-width:400px;min-height:300px;font-size:6rem;border-radius:var(--radius-md);">
+                    ${item.emoji}
+                </div>
+            `;
+            document.getElementById('lightboxCaption').textContent = item.title;
+            document.getElementById('lightboxCounter').textContent = `${currentLightboxIndex + 1} / ${galleryItems.length}`;
+        }
+
+        function lightboxKeyHandler(e) {
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') navigateLightbox(-1);
+            if (e.key === 'ArrowRight') navigateLightbox(1);
+        }
+
+        /* --- Досягнення --- */
+        const achievements = [
+            { name: 'Перший крок', desc: 'Пройди перший рівень', icon: '👣', tier: 'bronze', unlocked: true },
+            { name: 'Повелитель рівнянь', desc: '10 правильних відповідей поспіль', icon: '🧮', tier: 'gold', unlocked: true },
+            { name: 'Монетний магнат', desc: 'Зібери 100 монет', icon: '💰', tier: 'silver', unlocked: true },
+            { name: 'Спідранер', desc: 'Пройди рівень за 60 секунд', icon: '⚡', tier: 'gold', unlocked: false },
+            { name: 'Дробова королева', desc: 'Розв\'яжи 20 задач на дроби', icon: '🥧', tier: 'silver', unlocked: true },
+            { name: 'Безсмертний', desc: 'Пройди рівень без втрат життів', icon: '🛡️', tier: 'gold', unlocked: false },
+            { name: 'Першопрохідник', desc: 'Відкрий всі локації', icon: '🗺️', tier: 'platinum', unlocked: false },
+            { name: 'Бос переможений', desc: 'Перемож Хаос-Лорда', icon: '🐉', tier: 'platinum', unlocked: false },
+            { name: 'Математик', desc: '50 правильних відповідей', icon: '📐', tier: 'bronze', unlocked: true },
+            { name: 'Знавець відсотків', desc: 'Розв\'яжи 15 задач на відсотки', icon: '💯', tier: 'silver', unlocked: false },
+            { name: 'Квадратний корінь', desc: 'Розв\'яжи квадратне рівняння', icon: '√', tier: 'gold', unlocked: false },
+            { name: 'Легенда', desc: 'Отримай всі інші досягнення', icon: '👑', tier: 'platinum', unlocked: false }
+        ];
+
+        function initAchievements() {
+            const grid = document.getElementById('achievementsGrid');
+            grid.innerHTML = '';
+
+            achievements.forEach((ach, index) => {
+                const card = document.createElement('div');
+                card.className = `achievement-card ${ach.unlocked ? '' : 'locked'}`;
+                card.dataset.tooltip = ach.unlocked ? 'Отримано!' : 'Ще не розблоковано';
+                card.dataset.index = index;
+
+                card.innerHTML = `
+                    <div class="achievement-icon ${ach.tier}">${ach.icon}</div>
+                    <div class="achievement-name">${ach.name}</div>
+                    <div class="achievement-desc">${ach.desc}</div>
+                    <span class="achievement-status ${ach.unlocked ? 'unlocked' : 'lock'}">
+                        ${ach.unlocked ? '✅ Отримано' : '🔒 Заблоковано'}
+                    </span>
+                `;
+
+                card.addEventListener('click', () => {
+                    if (ach.unlocked) {
+                        card.classList.add('flash-glow');
+                        setTimeout(() => card.classList.remove('flash-glow'), 1000);
+                        createConfetti(30);
+                    } else {
+                        showToast(`"${ach.name}" — ще не розблоковано. ${ach.desc}`, 'info');
+                    }
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        /* --- Прогрес --- */
+        function initProgress() {
+            const container = document.getElementById('progressCards');
+            const circumference = 2 * Math.PI * 45; // radius = 45
+
+            const progressData = [
+                { label: 'Рівні пройдені', detail: '1 / 3', percent: 33, colorClass: 'purple' },
+                { label: 'Досягнення', detail: '5 / 12', percent: 42, colorClass: 'green' },
+                { label: 'Задачі розв\'язані', detail: '28 / 230', percent: 12, colorClass: 'orange' }
+            ];
+
+            container.innerHTML = '';
+
+            progressData.forEach(data => {
+                const offset = circumference - (circumference * data.percent / 100);
+
+                const card = document.createElement('div');
+                card.className = 'progress-card reveal-on-scroll';
+                card.innerHTML = `
+                    <div class="progress-circle-wrapper">
+                        <svg class="progress-circle" width="120" height="120" viewBox="0 0 120 120">
+                            <circle class="progress-circle-bg" cx="60" cy="60" r="45"/>
+                            <circle class="progress-circle-fill ${data.colorClass}" cx="60" cy="60" r="45"
+                                stroke-dasharray="${circumference}"
+                                stroke-dashoffset="${circumference}"
+                                data-offset="${offset}"/>
+                        </svg>
+                        <span class="progress-percent">${data.percent}%</span>
+                    </div>
+                    <div class="progress-label">${data.label}</div>
+                    <div class="progress-detail">${data.detail}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Анімація при скролі
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const circles = entry.target.querySelectorAll('.progress-circle-fill');
+                        circles.forEach(circle => {
+                            const targetOffset = circle.dataset.offset;
+                            setTimeout(() => {
+                                circle.style.strokeDashoffset = targetOffset;
+                            }, 300);
+                        });
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.3 });
+
+            observer.observe(container);
+        }
+
+        /* --- Таблиця лідерів --- */
+        let leaderboardData = [
+            { rank: 1, name: '🏆 МатемАтик', score: 12500, correct: '95%', date: '15.01.2025' },
+            { rank: 2, name: '🥈 Рівняння_Мастер', score: 11200, correct: '92%', date: '14.01.2025' },
+            { rank: 3, name: '🥉 Дробовик', score: 10800, correct: '88%', date: '13.01.2025' },
+            { rank: 4, name: 'КвадратнийКорінь', score: 9500, correct: '85%', date: '12.01.2025' },
+            { rank: 5, name: 'ПіФан', score: 8900, correct: '82%', date: '11.01.2025' },
+            { rank: 6, name: 'ВідсотокПро', score: 8200, correct: '80%', date: '10.01.2025' },
+            { rank: 7, name: 'АлгебраНіндзя', score: 7600, correct: '78%', date: '09.01.2025' },
+            { rank: 8, name: 'ФормулаУспіху', score: 7100, correct: '75%', date: '08.01.2025' },
+            { rank: 9, name: 'ЧислоБот', score: 6500, correct: '72%', date: '07.01.2025' },
+            { rank: 10, name: 'МатеГерой', score: 5800, correct: '70%', date: '06.01.2025' }
+        ];
+
+        let currentSort = { key: 'rank', direction: 'asc' };
+
+        function initLeaderboard() {
+            // Додаємо реальні рекорди з localStorage
+            const savedRecords = loadFromStorage('mathquest-records', []);
+            savedRecords.forEach((record, i) => {
+                if (i < 3) {
+                    leaderboardData.push({
+                        rank: leaderboardData.length + 1,
+                        name: '🎮 Ви',
+                        score: record.score,
+                        correct: record.total > 0 ? Math.round(record.correct / record.total * 100) + '%' : '0%',
+                        date: record.date
+                    });
+                }
+            });
+
+            // Сортуємо за рахунком
+            leaderboardData.sort((a, b) => b.score - a.score);
+            leaderboardData.forEach((item, i) => item.rank = i + 1);
+
+            renderLeaderboard();
+
+            // Сортування при кліку на заголовок
+            document.querySelectorAll('.lb-table th').forEach(th => {
+                th.addEventListener('click', () => {
+                    const key = th.dataset.sort;
+                    if (!key) return;
+
+                    // Змінюємо напрямок
+                    if (currentSort.key === key) {
+                        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        currentSort.key = key;
+                        currentSort.direction = 'asc';
+                    }
+
+                    // Оновлюємо класи
+                    document.querySelectorAll('.lb-table th').forEach(h => {
+                        h.classList.remove('sorted-asc', 'sorted-desc');
+                    });
+                    th.classList.add(`sorted-${currentSort.direction}`);
+
+                    sortLeaderboard();
+                    renderLeaderboard();
+                });
+            });
+        }
+
+        function sortLeaderboard() {
+            const { key, direction } = currentSort;
+            leaderboardData.sort((a, b) => {
+                let valA = a[key];
+                let valB = b[key];
+
+                if (key === 'correct') {
+                    valA = parseInt(valA);
+                    valB = parseInt(valB);
+                }
+
+                if (typeof valA === 'string') {
+                    return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                }
+                return direction === 'asc' ? valA - valB : valB - valA;
+            });
+        }
+
+        function renderLeaderboard() {
+            const tbody = document.getElementById('lbBody');
+            tbody.innerHTML = '';
+
+            leaderboardData.slice(0, 10).forEach(item => {
+                const tr = document.createElement('tr');
+                const rankClass = item.rank <= 3 ? `lb-rank-${item.rank}` : '';
+
+                tr.innerHTML = `
+                    <td class="lb-rank ${rankClass}">${item.rank <= 3 ? ['🥇','🥈','🥉'][item.rank-1] : item.rank}</td>
+                    <td class="lb-name">${item.name}</td>
+                    <td class="lb-score">${item.score.toLocaleString()}</td>
+                    <td>${item.correct}</td>
+                    <td>${item.date}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        /* --- Поділитися --- */
+        function initShare() {
+            const shareBtn = document.getElementById('shareBtn');
+            const shareMsg = document.getElementById('shareMessage');
+
+            shareBtn.addEventListener('click', () => {
+                const topPlayer = leaderboardData[0];
+                const text = `🏆 MathQuest — Таблиця лідерів!\n#1 ${topPlayer.name}: ${topPlayer.score} очок (${topPlayer.correct} правильних)\nСпробуй побити мій рекорд! 🎮🧮`;
+
+                navigator.clipboard.writeText(text).then(() => {
+                    shareMsg.classList.add('visible');
+                    setTimeout(() => shareMsg.classList.remove('visible'), 2000);
+                    showToast('Результат скопійовано в буфер обміну!', 'success');
+                }).catch(() => {
+                    showToast('Не вдалося скопіювати', 'error');
+                });
+            });
+        }
+    </script>
+</body>
+</html>

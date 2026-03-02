@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MathQuest — ігровий світ, карта рівнів та навчальні матеріали з математики">
+    <meta name="author" content="MathQuest Team">
+    <title>MathQuest — Ігровий світ</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <style>
+        /* ============================================
+           Стилі сторінки ігрового світу
+           ============================================ */
+        .world-page {
+            padding-top: calc(var(--header-height) + var(--space-xl));
+            padding-bottom: var(--space-2xl);
+        }
+
+        /* --- Закладки --- */
+        .bookmarks-bar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin-bottom: var(--space-xl);
+            display: none;
+        }
+
+        .bookmarks-bar.has-items {
+            display: block;
+        }
+
+        .bookmarks-bar h3 {
+            font-size: 1rem;
+            margin-bottom: var(--space-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .bookmarks-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+
+        .bookmark-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .bookmark-tag:hover {
+            border-color: var(--primary);
+        }
+
+        .bookmark-remove {
+            color: var(--danger);
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        /* --- Інтерактивна карта --- */
+        .world-map-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .world-map {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            aspect-ratio: 16 / 9;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 3px solid var(--border);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        /* SVG-подібна карта через CSS */
+        .map-path {
+            position: absolute;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+        }
+
+        .map-location {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            z-index: 2;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .map-location:hover {
+            transform: scale(1.2);
+            z-index: 3;
+        }
+
+        .map-location.loc-1 { left: 5%; top: 60%; background: rgba(0, 184, 148, 0.3); }
+        .map-location.loc-2 { left: 22%; top: 35%; background: rgba(108, 92, 231, 0.3); }
+        .map-location.loc-3 { left: 42%; top: 55%; background: rgba(253, 203, 110, 0.3); }
+        .map-location.loc-4 { left: 62%; top: 25%; background: rgba(225, 112, 85, 0.3); }
+        .map-location.loc-5 { left: 82%; top: 45%; background: rgba(232, 67, 147, 0.3); }
+
+        .map-location .location-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.7);
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Popup карти */
+        .map-popup {
+            display: none;
+            position: absolute;
+            width: 250px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            z-index: 10;
+            border: 1px solid var(--border);
+        }
+
+        .map-popup.visible {
+            display: block;
+            animation: scaleIn 0.2s ease;
+        }
+
+        .map-popup h4 {
+            font-size: 1rem;
+            margin-bottom: var(--space-xs);
+            color: var(--text-primary);
+        }
+
+        .map-popup p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: var(--space-sm);
+        }
+
+        .map-popup .popup-theme {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(108, 92, 231, 0.1);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Декоративні зірки на карті */
+        .map-stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .map-star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        /* Шляхи між локаціями */
+        .map-connection {
+            position: absolute;
+            border-top: 3px dashed rgba(255, 255, 255, 0.15);
+            z-index: 1;
+            transform-origin: left center;
+        }
+
+        /* --- Навчальні матеріали (акордеон) --- */
+        .materials-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .accordion {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .accordion-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .accordion-item:hover {
+            border-color: var(--primary-light);
+        }
+
+        .accordion-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) var(--space-lg);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+            user-select: none;
+        }
+
+        .accordion-header:hover {
+            background: rgba(108, 92, 231, 0.04);
+        }
+
+        .accordion-header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .accordion-icon {
+            font-size: 1.5rem;
+        }
+
+        .accordion-header h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .accordion-header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .bookmark-btn {
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+
+        .bookmark-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .bookmark-btn.bookmarked {
+            color: var(--danger);
+        }
+
+        .accordion-toggle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all var(--transition-normal);
+            border: none;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        .accordion-item.open .accordion-toggle {
+            transform: rotate(45deg);
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .accordion-item.open .accordion-body {
+            max-height: 2000px;
+        }
+
+        .accordion-content {
+            padding: 0 var(--space-lg) var(--space-lg);
+        }
+
+        .accordion-content h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: var(--space-md) 0 var(--space-sm);
+        }
+
+        .accordion-content p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: var(--space-sm);
+        }
+
+        .formula-box {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+            padding: var(--space-md) var(--space-lg);
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary);
+            margin: var(--space-md) 0;
+            border: 1px solid var(--border);
+        }
+
+        .example-box {
+            background: rgba(0, 184, 148, 0.06);
+            border: 1px solid rgba(0, 184, 148, 0.2);
+            border-radius: var(--radius-sm);
+            padding: var(--space-md);
+            margin: var(--space-md) 0;
+        }
+
+        .example-box h5 {
+            color: var(--success);
+            font-size: 0.9rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .example-box .step {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+            padding-left: var(--space-md);
+            position: relative;
+        }
+
+        .example-box .step::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+        }
+
+        .fun-fact {
+            position: relative;
+            padding: var(--space-md) var(--space-lg);
+            margin: var(--space-md) 0;
+            border-left: 4px solid var(--accent);
+            background: rgba(0, 206, 201, 0.05);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-style: italic;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .fun-fact::before {
+            content: '💡';
+            position: absolute;
+            top: -10px;
+            left: -15px;
+            font-size: 1.3rem;
+            font-style: normal;
+        }
+
+        /* Інтерактивний калькулятор всередині акордеону */
+        .mini-calculator {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin-top: var(--space-md);
+        }
+
+        .mini-calculator h5 {
+            font-size: 0.9rem;
+            margin-bottom: var(--space-sm);
+            color: var(--text-primary);
+        }
+
+        .calc-row {
+            display: flex;
+            gap: var(--space-sm);
+            align-items: center;
+            margin-bottom: var(--space-sm);
+            flex-wrap: wrap;
+        }
+
+        .calc-input {
+            width: 100px;
+            padding: 8px 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            text-align: center;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: border-color var(--transition-fast);
+        }
+
+        .calc-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .calc-operator {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary);
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .calc-btn {
+            padding: 8px 20px;
+            border-radius: var(--radius-sm);
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .calc-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .calc-result {
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            color: var(--success);
+            font-size: 1rem;
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* --- Таймлайн --- */
+        .timeline-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .world-timeline {
+            position: relative;
+            max-width: 750px;
+            margin: 0 auto;
+            padding-left: 60px;
+        }
+
+        .world-timeline::before {
+            content: '';
+            position: absolute;
+            left: 25px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--primary), var(--accent), var(--primary));
+            border-radius: 3px;
+        }
+
+        .wt-item {
+            position: relative;
+            margin-bottom: var(--space-xl);
+            cursor: pointer;
+        }
+
+        .wt-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .wt-dot {
+            position: absolute;
+            left: -60px;
+            top: 0;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            z-index: 2;
+            transition: all var(--transition-normal);
+        }
+
+        .wt-dot.era-1 { background: linear-gradient(135deg, #00b894, #55efc4); }
+        .wt-dot.era-2 { background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
+        .wt-dot.era-3 { background: linear-gradient(135deg, #fdcb6e, #f39c12); }
+        .wt-dot.era-4 { background: linear-gradient(135deg, #e17055, #d63031); }
+        .wt-dot.era-5 { background: linear-gradient(135deg, #00cec9, #81ecec); }
+        .wt-dot.era-6 { background: linear-gradient(135deg, #e84393, #fd79a8); }
+
+        .wt-item:hover .wt-dot {
+            transform: scale(1.15);
+        }
+
+        .wt-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            transition: all var(--transition-normal);
+            position: relative;
+        }
+
+        .wt-card::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 15px;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            transform: rotate(45deg);
+        }
+
+        .wt-item:hover .wt-card {
+            transform: translateX(8px);
+            box-shadow: 0 5px 20px var(--shadow);
+        }
+
+        .wt-year {
+            font-family: var(--font-display);
+            font-size: 0.65rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .wt-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: var(--space-xs);
+            color: var(--text-primary);
+        }
+
+        .wt-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .wt-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, margin 0.4s ease;
+            margin-top: 0;
+        }
+
+        .wt-item.expanded .wt-details {
+            max-height: 200px;
+            margin-top: var(--space-sm);
+        }
+
+        .wt-details p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.7;
+        }
+
+        .wt-expand-hint {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: var(--space-xs);
+        }
+
+        .wt-item.expanded .wt-expand-hint {
+            display: none;
+        }
+
+        /* --- Drag & Drop формули --- */
+        .formulas-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .dnd-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+        }
+
+        .dnd-column h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .dnd-items {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            min-height: 200px;
+        }
+
+        .dnd-formula {
+            padding: var(--space-md);
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: grab;
+            transition: all var(--transition-fast);
+            font-weight: 600;
+            text-align: center;
+            font-size: 1rem;
+            user-select: none;
+        }
+
+        .dnd-formula:hover {
+            border-color: var(--primary);
+            box-shadow: 0 3px 10px var(--shadow);
+        }
+
+        .dnd-formula.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .dnd-target {
+            padding: var(--space-md);
+            background: var(--bg-primary);
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-sm);
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .dnd-target.drag-over {
+            border-color: var(--primary);
+            background: rgba(108, 92, 231, 0.05);
+        }
+
+        .dnd-target.correct {
+            border-color: var(--success);
+            border-style: solid;
+            background: rgba(0, 184, 148, 0.08);
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .dnd-target.incorrect {
+            border-color: var(--danger);
+            border-style: solid;
+            background: rgba(225, 112, 85, 0.08);
+            animation: shake 0.5s ease;
+        }
+
+        .dnd-description {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .dnd-reset-btn {
+            margin-top: var(--space-md);
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .dnd-score {
+            text-align: center;
+            margin-top: var(--space-md);
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* --- Калькулятор рівнянь --- */
+        .calculator-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .equation-calculator {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .equation-calculator h3 {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: var(--space-lg);
+            color: var(--text-primary);
+        }
+
+        .eq-input-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+            flex-wrap: wrap;
+        }
+
+        .eq-input {
+            width: 70px;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1.2rem;
+            text-align: center;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-weight: 700;
+            transition: border-color var(--transition-fast);
+        }
+
+        .eq-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .eq-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .eq-solve-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .eq-solve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(108, 92, 231, 0.3);
+        }
+
+        .eq-result {
+            margin-top: var(--space-lg);
+            padding: var(--space-md);
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .eq-result .result-value {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--primary);
+            margin-top: var(--space-xs);
+        }
+
+        .eq-result .result-steps {
+            text-align: left;
+            margin-top: var(--space-sm);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* --- Адаптивність --- */
+        @media (max-width: 768px) {
+            .world-map {
+                aspect-ratio: 4 / 3;
+            }
+
+            .map-location {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+
+            .map-popup {
+                width: 200px;
+            }
+
+            .dnd-container {
+                grid-template-columns: 1fr;
+            }
+
+            .world-timeline {
+                padding-left: 50px;
+            }
+
+            .world-timeline::before {
+                left: 18px;
+            }
+
+            .wt-dot {
+                left: -50px;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .eq-input-group {
+                gap: 4px;
+            }
+
+            .eq-input {
+                width: 55px;
+                font-size: 1rem;
+                padding: 8px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .map-location .location-label {
+                display: none;
+            }
+
+            .map-location {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1rem;
+            }
+
+            .accordion-header {
+                padding: var(--space-sm) var(--space-md);
+            }
+
+            .accordion-header h3 {
+                font-size: 0.9rem;
+            }
+
+            .accordion-content {
+                padding: 0 var(--space-md) var(--space-md);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Навігація -->
+    <header class="header" id="header">
+        <nav class="nav container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">🧮</span>
+                <span class="logo-text">MathQuest</span>
+            </a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link">Головна</a></li>
+                <li><a href="game.html" class="nav-link">Гра</a></li>
+                <li><a href="characters.html" class="nav-link">Персонажі</a></li>
+                <li><a href="world.html" class="nav-link active">Світ</a></li>
+                <li><a href="gallery.html" class="nav-link">Галерея</a></li>
+                <li><a href="feedback.html" class="nav-link">Тест</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" title="Змінити тему">
+                    <span class="theme-icon-light">☀️</span>
+                    <span class="theme-icon-dark">🌙</span>
+                </button>
+                <button class="burger" id="burger" aria-label="Меню">
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="world-page">
+        <div class="container">
+            <h1 class="section-title">Ігровий <span class="accent">Цифросвіт</span></h1>
+            <p class="section-description">Досліджуй світ математики та вивчай теорію, що допоможе пройти гру</p>
+
+            <!-- Закладки -->
+            <div class="bookmarks-bar" id="bookmarksBar">
+                <h3>🔖 Мої закладки</h3>
+                <div class="bookmarks-list" id="bookmarksList"></div>
+            </div>
+
+            <!-- Карта -->
+            <section class="world-map-section">
+                <h2 class="section-title" style="font-size: 1.6rem; margin-bottom: var(--space-lg);">🗺️ Карта світу</h2>
+                <div class="world-map" id="worldMap">
+                    <!-- Зірки фону -->
+                    <div class="map-stars" id="mapStars"></div>
+
+                    <!-- Шляхи між локаціями -->
+                    <div class="map-connection" style="left:10%;top:65%;width:18%;transform:rotate(-35deg);"></div>
+                    <div class="map-connection" style="left:27%;top:40%;width:22%;transform:rotate(20deg);"></div>
+                    <div class="map-connection" style="left:48%;top:55%;width:20%;transform:rotate(-30deg);"></div>
+                    <div class="map-connection" style="left:68%;top:30%;width:20%;transform:rotate(20deg);"></div>
+
+                    <!-- Локації -->
+                    <div class="map-location loc-1" data-loc="1">
+                        🌱
+                        <span class="location-label">Долина Арифметики</span>
+                    </div>
+                    <div class="map-location loc-2" data-loc="2">
+                        🏔️
+                        <span class="location-label">Гори Рівнянь</span>
+                    </div>
+                    <div class="map-location loc-3" data-loc="3">
+                        🌊
+                        <span class="location-label">Озеро Дробів</span>
+                    </div>
+                    <div class="map-location loc-4" data-loc="4">
+                        🌋
+                        <span class="location-label">Вулкан Відсотків</span>
+                    </div>
+                    <div class="map-location loc-5" data-loc="5">
+                        🏰
+                        <span class="location-label">Фортеця Квадратів</span>
+                    </div>
+
+                    <!-- Popup -->
+                    <div class="map-popup" id="mapPopup">
+                        <h4 id="popupTitle"></h4>
+                        <p id="popupDesc"></p>
+                        <span class="popup-theme" id="popupTheme"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Навчальні матеріали -->
+            <section class="materials-section">
+                <h2 class="section-title" style="font-size: 1.6rem; margin-bottom: var(--space-lg);">📚 Навчальні матеріали</h2>
+
+                <div class="accordion" id="accordion">
+                    <!-- Тема 1 -->
+                    <div class="accordion-item" data-topic="Арифметичні дії">
+                        <div class="accordion-header">
+                            <div class="accordion-header-left">
+                                <span class="accordion-icon">➕</span>
+                                <h3>Арифметичні дії</h3>
+                            </div>
+                            <div class="accordion-header-right">
+                                <button class="bookmark-btn" data-bookmark="Арифметичні дії" title="Додати в закладки">♡</button>
+                                <button class="accordion-toggle">+</button>
+                            </div>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <h4>Теорія</h4>
+                                <p>Чотири основні арифметичні дії — додавання, віднімання, множення та ділення — є фундаментом усієї математики. Порядок виконання дій визначається правилами пріоритету.</p>
+                                <div class="formula-box">Пріоритет: () → × ÷ → + −</div>
+                                <p>Спочатку виконуються дії в дужках, потім множення і ділення (зліва направо), і нарешті — додавання і віднімання.</p>
+
+                                <div class="example-box">
+                                    <h5>📝 Приклад</h5>
+                                    <p class="step">Обчислити: 2 + 3 × (8 − 4) = ?</p>
+                                    <p class="step">Спочатку дужки: 8 − 4 = 4</p>
+                                    <p class="step">Потім множення: 3 × 4 = 12</p>
+                                    <p class="step">Нарешті додавання: 2 + 12 = <strong>14</strong></p>
+                                </div>
+
+                                <div class="mini-calculator">
+                                    <h5>🔢 Спробуй сам:</h5>
+                                    <div class="calc-row">
+                                        <input type="number" class="calc-input" id="calcA1" placeholder="a">
+                                        <select class="calc-input" id="calcOp1" style="width:60px;">
+                                            <option value="+">+</option>
+                                            <option value="-">−</option>
+                                            <option value="*">×</option>
+                                            <option value="/">/</option>
+                                        </select>
+                                        <input type="number" class="calc-input" id="calcB1" placeholder="b">
+                                        <button class="calc-btn" onclick="calculateArith()">= ?</button>
+                                    </div>
+                                    <div class="calc-result" id="calcResult1">Введіть числа та натисніть кнопку</div>
+                                </div>
+
+                                <blockquote class="fun-fact">
+                                    Стародавні єгиптяни вміли множити, використовуючи лише подвоєння та додавання! Цей метод називається «єгипетське множення».
+                                </blockquote>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Тема 2 -->
+                    <div class="accordion-item" data-topic="Лінійні рівняння">
+                        <div class="accordion-header">
+                            <div class="accordion-header-left">
+                                <span class="accordion-icon">🔤</span>
+                                <h3>Лінійні рівняння</h3>
+                            </div>
+                            <div class="accordion-header-right">
+                                <button class="bookmark-btn" data-bookmark="Лінійні рівняння" title="Додати в закладки">♡</button>
+                                <button class="accordion-toggle">+</button>
+                            </div>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <h4>Теорія</h4>
+                                <p>Лінійне рівняння — це рівняння виду <strong>ax + b = c</strong>, де x — невідомо. Щоб знайти x, потрібно ізолювати його на одній стороні рівняння.</p>
+                                <div class="formula-box">ax + b = c → x = (c − b) / a</div>
+                                <p><strong>Правило:</strong> що робимо з одним боком рівняння — робимо і з другим.</p>
+
+                                <div class="example-box">
+                                    <h5>📝 Приклад</h5>
+                                    <p class="step">Розв'язати: 3x + 7 = 22</p>
+                                    <p class="step">Віднімаємо 7 з обох сторін: 3x = 22 − 7 = 15</p>
+                                    <p class="step">Ділимо обидві сторони на 3: x = 15 / 3 = <strong>5</strong></p>
+                                    <p class="step">Перевірка: 3 × 5 + 7 = 15 + 7 = 22 ✅</p>
+                                </div>
+
+                                <div class="mini-calculator">
+                                    <h5>🔢 Розв'яжи рівняння ax + b = c:</h5>
+                                    <div class="calc-row">
+                                        <input type="number" class="calc-input" id="eqA" placeholder="a" style="width:60px;">
+                                        <span class="calc-operator">x +</span>
+                                        <input type="number" class="calc-input" id="eqB" placeholder="b" style="width:60px;">
+                                        <span class="calc-operator">=</span>
+                                        <input type="number" class="calc-input" id="eqC" placeholder="c" style="width:60px;">
+                                        <button class="calc-btn" onclick="solveLinear()">Розв'язати</button>
+                                    </div>
+                                    <div class="calc-result" id="eqResult">Введіть коефіцієнти</div>
+                                </div>
+
+                                <blockquote class="fun-fact">
+                                    Слово «алгебра» походить від арабського «аль-джабр», що означає «відновлення» — процес перенесення членів рівняння.
+                                </blockquote>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Тема 3 -->
+                    <div class="accordion-item" data-topic="Дроби">
+                        <div class="accordion-header">
+                            <div class="accordion-header-left">
+                                <span class="accordion-icon">🥧</span>
+                                <h3>Звичайні дроби</h3>
+                            </div>
+                            <div class="accordion-header-right">
+                                <button class="bookmark-btn" data-bookmark="Дроби" title="Додати в закладки">♡</button>
+                                <button class="accordion-toggle">+</button>
+                            </div>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <h4>Теорія</h4>
+                                <p>Дріб — це частина цілого. Складається з <strong>чисельника</strong> (зверху) та <strong>знаменника</strong> (знизу). Щоб додати дроби, потрібно привести до спільного знаменника.</p>
+                                <div class="formula-box">a/b + c/d = (a×d + c×b) / (b×d)</div>
+
+                                <div class="example-box">
+                                    <h5>📝 Приклад</h5>
+                                    <p class="step">Обчислити: 3/4 + 2/3</p>
+                                    <p class="step">Спільний знаменник: НСК(4,3) = 12</p>
+                                    <p class="step">3/4 = 9/12 (множимо на 3)</p>
+                                    <p class="step">2/3 = 8/12 (множимо на 4)</p>
+                                    <p class="step">9/12 + 8/12 = <strong>17/12 = 1 5/12</strong></p>
+                                </div>
+
+                                <div class="mini-calculator">
+                                    <h5>🔢 Калькулятор дробів (a/b + c/d):</h5>
+                                    <div class="calc-row">
+                                        <input type="number" class="calc-input" id="fracA" placeholder="a" style="width:55px;">
+                                        <span class="calc-operator">/</span>
+                                        <input type="number" class="calc-input" id="fracB" placeholder="b" style="width:55px;">
+                                        <span class="calc-operator">+</span>
+                                        <input type="number" class="calc-input" id="fracC" placeholder="c" style="width:55px;">
+                                        <span class="calc-operator">/</span>
+                                        <input type="number" class="calc-input" id="fracD" placeholder="d" style="width:55px;">
+                                        <button class="calc-btn" onclick="addFractions()">= ?</button>
+                                    </div>
+                                    <div class="calc-result" id="fracResult">Введіть чисельники та знаменники</div>
+                                </div>
+
+                                <blockquote class="fun-fact">
+                                    У Стародавньому Єгипті використовували тільки дроби з чисельником 1 (наприклад, 1/2, 1/3, 1/7). Інші дроби записували як суму таких «одиничних» дробів!
+                                </blockquote>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Тема 4 -->
+                    <div class="accordion-item" data-topic="Відсотки">
+                        <div class="accordion-header">
+                            <div class="accordion-header-left">
+                                <span class="accordion-icon">💯</span>
+                                <h3>Відсотки</h3>
+                            </div>
+                            <div class="accordion-header-right">
+                                <button class="bookmark-btn" data-bookmark="Відсотки" title="Додати в закладки">♡</button>
+                                <button class="accordion-toggle">+</button>
+                            </div>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <h4>Теорія</h4>
+                                <p>Відсоток — це одна сота частина числа. 1% = 1/100. Щоб знайти p% від числа n, потрібно помножити n на p/100.</p>
+                                <div class="formula-box">p% від n = n × p / 100</div>
+
+                                <div class="example-box">
+                                    <h5>📝 Приклад</h5>
+                                    <p class="step">Знайти 15% від 240</p>
+                                    <p class="step">240 × 15/100 = 240 × 0.15</p>
+                                    <p class="step">= <strong>36</strong></p>
+                                </div>
+
+                                <div class="mini-calculator">
+                                    <h5>🔢 Калькулятор відсотків:</h5>
+                                    <div class="calc-row">
+                                        <input type="number" class="calc-input" id="percP" placeholder="%" style="width:70px;">
+                                        <span class="calc-operator">% від</span>
+                                        <input type="number" class="calc-input" id="percN" placeholder="число" style="width:90px;">
+                                        <button class="calc-btn" onclick="calcPercent()">= ?</button>
+                                    </div>
+                                    <div class="calc-result" id="percResult">Введіть відсоток і число</div>
+                                </div>
+
+                                <blockquote class="fun-fact">
+                                    Знак % походить від італійського «per cento» (на сотню). Поступово «cento» скоротилося до «co», а потім символ перетворився на «%».
+                                </blockquote>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Тема 5 -->
+                    <div class="accordion-item" data-topic="Квадратні рівняння">
+                        <div class="accordion-header">
+                            <div class="accordion-header-left">
+                                <span class="accordion-icon">📐</span>
+                                <h3>Квадратні рівняння</h3>
+                            </div>
+                            <div class="accordion-header-right">
+                                <button class="bookmark-btn" data-bookmark="Квадратні рівняння" title="Додати в закладки">♡</button>
+                                <button class="accordion-toggle">+</button>
+                            </div>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <h4>Теорія</h4>
+                                <p>Квадратне рівняння має вигляд <strong>ax² + bx + c = 0</strong>. Для його розв'язання використовується дискримінант.</p>
+                                <div class="formula-box">D = b² − 4ac<br>x = (−b ± √D) / (2a)</div>
+                                <p>Якщо D &gt; 0 — два корені. D = 0 — один корінь. D &lt; 0 — коренів немає.</p>
+
+                                <div class="example-box">
+                                    <h5>📝 Приклад</h5>
+                                    <p class="step">Розв'язати: x² − 5x + 6 = 0</p>
+                                    <p class="step">a=1, b=−5, c=6</p>
+                                    <p class="step">D = (−5)² − 4·1·6 = 25 − 24 = 1</p>
+                                    <p class="step">x₁ = (5 + 1) / 2 = <strong>3</strong></p>
+                                    <p class="step">x₂ = (5 − 1) / 2 = <strong>2</strong></p>
+                                </div>
+
+                                <div class="mini-calculator">
+                                    <h5>🔢 Розв'яжи ax² + bx + c = 0:</h5>
+                                    <div class="calc-row">
+                                        <input type="number" class="calc-input" id="qA" placeholder="a" style="width:55px;">
+                                        <span class="calc-operator">x² +</span>
+                                        <input type="number" class="calc-input" id="qB" placeholder="b" style="width:55px;">
+                                        <span class="calc-operator">x +</span>
+                                        <input type="number" class="calc-input" id="qC" placeholder="c" style="width:55px;">
+                                        <span class="calc-operator">= 0</span>
+                                        <button class="calc-btn" onclick="solveQuadratic()">Розв'язати</button>
+                                    </div>
+                                    <div class="calc-result" id="qResult">Введіть коефіцієнти</div>
+                                </div>
+
+                                <blockquote class="fun-fact">
+                                    Формулу для розв'язування квадратних рівнянь знали ще в Стародавньому Вавілоні понад 4000 років тому! Щоправда, вони записували її словами, а не символами.
+                                </blockquote>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Таймлайн -->
+            <section class="timeline-section">
+                <h2 class="section-title" style="font-size: 1.6rem; margin-bottom: var(--space-lg);">📜 Історія Цифросвіту</h2>
+                <div class="world-timeline" id="worldTimeline">
+                    <div class="wt-item" data-event="1">
+                        <div class="wt-dot era-1">🌅</div>
+                        <div class="wt-card">
+                            <div class="wt-year">Ера 0001</div>
+                            <h3>Створення Цифросвіту</h3>
+                            <p>Великі Числа створили світ із порожнечі, заклавши фундамент арифметики.</p>
+                            <span class="wt-expand-hint">Натисніть для деталей...</span>
+                            <div class="wt-details">
+                                <p>Перші числа — від 0 до 9 — стали стовпами всесвіту. Кожне число отримало свою унікальну силу та характер. Нуль став хранителем порожнечі, а Одиниця — символом єдності.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="wt-item" data-event="2">
+                        <div class="wt-dot era-2">📖</div>
+                        <div class="wt-card">
+                            <div class="wt-year">Ера 0314</div>
+                            <h3>Відкриття рівнянь</h3>
+                            <p>Мудреці знайшли спосіб описувати невідоме через символ X.</p>
+                            <span class="wt-expand-hint">Натисніть для деталей...</span>
+                            <div class="wt-details">
+                                <p>Введення змінної «x» стало революцією. Тепер можна було описувати зв'язки між числами, не знаючи точних значень. Це відкрило двері до алгебри.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="wt-item" data-event="3">
+                        <div class="wt-dot era-3">⚔️</div>
+                        <div class="wt-card">
+                            <div class="wt-year">Ера 0618</div>
+                            <h3>Війна Дробів</h3>
+                            <p>Від'ємні числа та дроби вступили у конфлікт за право існування.</p>
+                            <span class="wt-expand-hint">Натисніть для деталей...</span>
+                            <div class="wt-details">
+                                <p>Цілі числа вважали дроби «неповноцінними» та намагалися їх вигнати. Але мудра Професорка Тета довела, що без дробів світ втратить точність та гармонію.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="wt-item" data-event="4">
+                        <div class="wt-dot era-4">🌋</div>
+                        <div class="wt-card">
+                            <div class="wt-year">Ера 1024</div>
+                            <h3>Повстання Хаос-Лорда</h3>
+                            <p>Ділімус, колишній математик, зрадив Цифросвіт заради абсолютної влади.</p>
+                            <span class="wt-expand-hint">Натисніть для деталей...</span>
+                            <div class="wt-details">
+                                <p>Зачарований ірраціональними числами, Ділімус відкрив портал до Хаосу. Його армія — Помилкуси, Дробозаври та Мінус-Привиди — заполонила Цифросвіт.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="wt-item" data-event="5">
+                        <div class="wt-dot era-5">🌟</div>
+                        <div class="wt-card">
+                            <div class="wt-year">Ера 2024</div>
+                            <h3>Прибуття Алекса</h3>
+                            <p>Школяр із реального світу потрапляє в Цифросвіт та стає обраним героєм.</p>
+                            <span class="wt-expand-hint">Натисніть для деталей...</span>
+                            <div class="wt-details">
+                                <p>Древнє пророцтво говорить: «Той, хто прийде зі світу без магії, але зі знаннями в серці, відновить баланс». Алекс — цей герой.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="wt-item" data-event="6">
+                        <div class="wt-dot era-6">🔮</div>
+                        <div class="wt-card">
+                            <div class="wt-year">Ера ????</div>
+                            <h3>Фінальна битва</h3>
+                            <p>Чи зможе Алекс перемогти Хаос-Лорда та відновити порядок?</p>
+                            <span class="wt-expand-hint">Натисніть для деталей...</span>
+                            <div class="wt-details">
+                                <p>Це залежить від ТЕБЕ! Пройди всі рівні, вивчи математику та перемож Ділімуса в фінальному поєдинку розумів!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Drag & Drop формули -->
+            <section class="formulas-section">
+                <h2 class="section-title" style="font-size: 1.6rem; margin-bottom: var(--space-lg);">🧩 Знаєш — переможеш</h2>
+                <p class="section-description">Перетягни формулу до правильного опису</p>
+                <div class="dnd-container" id="dndContainer">
+                    <div class="dnd-column">
+                        <h3>📝 Формули</h3>
+                        <div class="dnd-items" id="dndFormulas">
+                            <div class="dnd-formula" draggable="true" data-formula="linear">x = (c − b) / a</div>
+                            <div class="dnd-formula" draggable="true" data-formula="discriminant">D = b² − 4ac</div>
+                            <div class="dnd-formula" draggable="true" data-formula="percent">n × p / 100</div>
+                            <div class="dnd-formula" draggable="true" data-formula="fraction">a/b + c/d = (ad+cb)/(bd)</div>
+                        </div>
+                    </div>
+                    <div class="dnd-column">
+                        <h3>📌 Описи</h3>
+                        <div class="dnd-items" id="dndTargets">
+                            <div>
+                                <p class="dnd-description">Розв'язок лінійного рівняння</p>
+                                <div class="dnd-target" data-answer="linear">Перетягніть сюди</div>
+                            </div>
+                            <div>
+                                <p class="dnd-description">Дискримінант квадратного рівняння</p>
+                                <div class="dnd-target" data-answer="discriminant">Перетягніть сюди</div>
+                            </div>
+                            <div>
+                                <p class="dnd-description">Знаходження відсотка від числа</p>
+                                <div class="dnd-target" data-answer="percent">Перетягніть сюди</div>
+                            </div>
+                            <div>
+                                <p class="dnd-description">Додавання звичайних дробів</p>
+                                <div class="dnd-target" data-answer="fraction">Перетягніть сюди</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dnd-score" id="dndScore"></div>
+                <button class="btn btn-secondary dnd-reset-btn" onclick="resetDnD()">🔄 Скинути</button>
+            </section>
+
+            <!-- Калькулятор рівнянь -->
+            <section class="calculator-section">
+                <h2 class="section-title" style="font-size: 1.6rem; margin-bottom: var(--space-lg);">🧮 Калькулятор рівнянь</h2>
+                <div class="equation-calculator">
+                    <h3>Розв'яжи лінійне рівняння</h3>
+                    <div class="eq-input-group">
+                        <input type="number" class="eq-input" id="mainEqA" placeholder="a">
+                        <span class="eq-label">x +</span>
+                        <input type="number" class="eq-input" id="mainEqB" placeholder="b">
+                        <span class="eq-label">=</span>
+                        <input type="number" class="eq-input" id="mainEqC" placeholder="c">
+                    </div>
+                    <button class="eq-solve-btn" onclick="solveMainEquation()">✨ Розв'язати покроково</button>
+                    <div class="eq-result" id="mainEqResult">
+                        <span style="color: var(--text-light);">Введіть коефіцієнти a, b, c</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© <span id="currentYear"></span> MathQuest. Усі права захищено.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        /* ============================================
+           Скрипти сторінки ігрового світу
+           ============================================ */
+        document.addEventListener('DOMContentLoaded', () => {
+            initMapStars();
+            initMapLocations();
+            initAccordion();
+            initBookmarks();
+            initTimeline();
+            initDragAndDrop();
+        });
+
+        /* --- Зірки на карті --- */
+        function initMapStars() {
+            const container = document.getElementById('mapStars');
+            if (!container) return;
+            for (let i = 0; i < 40; i++) {
+                const star = document.createElement('div');
+                star.className = 'map-star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(star);
+            }
+        }
+
+        /* --- Інтерактивна карта --- */
+        const locationData = {
+            1: { title: '🌱 Долина Арифметики', desc: 'Мирна долина, де числа живуть у гармонії. Ідеальне місце для початку подорожі.', theme: 'Додавання, віднімання' },
+            2: { title: '🏔️ Гори Рівнянь', desc: 'Високі піки, кожен з яких — нерозв\'язане рівняння. Лише найрозумніші дістаються вершини.', theme: 'Лінійні рівняння' },
+            3: { title: '🌊 Озеро Дробів', desc: 'Глибокі води, де кожна крапля — дріб. Обережно: тут легко загубитися серед чисельників!', theme: 'Дроби' },
+            4: { title: '🌋 Вулкан Відсотків', desc: 'Палаючий вулкан, який вивергає складні задачі. Температура росте з кожним відсотком!', theme: 'Відсотки' },
+            5: { title: '🏰 Фортеця Квадратів', desc: 'Фінальна фортеця Хаос-Лорда. Тут чекають квадратні рівняння та фінальна битва.', theme: 'Квадратні рівняння' }
+        };
+
+        function initMapLocations() {
+            const popup = document.getElementById('mapPopup');
+            const map = document.getElementById('worldMap');
+
+            document.querySelectorAll('.map-location').forEach(loc => {
+                loc.addEventListener('mouseenter', (e) => {
+                    const data = locationData[loc.dataset.loc];
+                    if (!data) return;
+                    document.getElementById('popupTitle').textContent = data.title;
+                    document.getElementById('popupDesc').textContent = data.desc;
+                    document.getElementById('popupTheme').textContent = '📚 ' + data.theme;
+
+                    const rect = loc.getBoundingClientRect();
+                    const mapRect = map.getBoundingClientRect();
+                    let left = rect.left - mapRect.left + rect.width / 2 - 125;
+                    let top = rect.top - mapRect.top - 140;
+                    if (top < 10) top = rect.bottom - mapRect.top + 10;
+                    if (left < 10) left = 10;
+                    if (left + 250 > mapRect.width) left = mapRect.width - 260;
+
+                    popup.style.left = left + 'px';
+                    popup.style.top = top + 'px';
+                    popup.classList.add('visible');
+                });
+
+                loc.addEventListener('mouseleave', () => {
+                    popup.classList.remove('visible');
+                });
+            });
+        }
+
+        /* --- Акордеон --- */
+        function initAccordion() {
+            document.querySelectorAll('.accordion-header').forEach(header => {
+                header.addEventListener('click', (e) => {
+                    if (e.target.closest('.bookmark-btn')) return;
+                    const item = header.closest('.accordion-item');
+                    const isOpen = item.classList.contains('open');
+
+                    // Закриваємо все
+                    document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('open'));
+
+                    // Відкриваємо поточне якщо було закрите
+                    if (!isOpen) item.classList.add('open');
+                });
+            });
+        }
+
+        /* --- Закладки --- */
+        function initBookmarks() {
+            const bookmarks = loadFromStorage('mathquest-bookmarks', []);
+            renderBookmarks(bookmarks);
+
+            document.querySelectorAll('.bookmark-btn').forEach(btn => {
+                const topic = btn.dataset.bookmark;
+                if (bookmarks.includes(topic)) {
+                    btn.textContent = '❤️';
+                    btn.classList.add('bookmarked');
+                }
+
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const current = loadFromStorage('mathquest-bookmarks', []);
+                    const idx = current.indexOf(topic);
+                    if (idx > -1) {
+                        current.splice(idx, 1);
+                        btn.textContent = '♡';
+                        btn.classList.remove('bookmarked');
+                    } else {
+                        current.push(topic);
+                        btn.textContent = '❤️';
+                        btn.classList.add('bookmarked');
+                    }
+                    saveToStorage('mathquest-bookmarks', current);
+                    renderBookmarks(current);
+                });
+            });
+        }
+
+        function renderBookmarks(bookmarks) {
+            const bar = document.getElementById('bookmarksBar');
+            const list = document.getElementById('bookmarksList');
+            list.innerHTML = '';
+
+            if (bookmarks.length === 0) {
+                bar.classList.remove('has-items');
+                return;
+            }
+
+            bar.classList.add('has-items');
+            bookmarks.forEach(topic => {
+                const tag = document.createElement('span');
+                tag.className = 'bookmark-tag';
+                tag.innerHTML = `📌 ${topic} <button class="bookmark-remove" data-remove="${topic}">×</button>`;
+                tag.querySelector('.bookmark-remove').addEventListener('click', () => {
+                    const current = loadFromStorage('mathquest-bookmarks', []);
+                    const idx = current.indexOf(topic);
+                    if (idx > -1) current.splice(idx, 1);
+                    saveToStorage('mathquest-bookmarks', current);
+                    renderBookmarks(current);
+
+                    // Оновлюємо кнопку
+                    document.querySelectorAll('.bookmark-btn').forEach(btn => {
+                        if (btn.dataset.bookmark === topic) {
+                            btn.textContent = '♡';
+                            btn.classList.remove('bookmarked');
+                        }
+                    });
+                });
+
+                // Клік по тегу — прокрутка до відповідного акордеону
+                tag.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('bookmark-remove')) return;
+                    const item = document.querySelector(`.accordion-item[data-topic="${topic}"]`);
+                    if (item) {
+                        item.classList.add('open');
+                        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+
+                list.appendChild(tag);
+            });
+        }
+
+        /* --- Таймлайн --- */
+        function initTimeline() {
+            document.querySelectorAll('.wt-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    item.classList.toggle('expanded');
+                });
+            });
+        }
+
+        /* --- Drag & Drop --- */
+        let dndCorrectCount = 0;
+
+        function initDragAndDrop() {
+            const formulas = document.querySelectorAll('.dnd-formula');
+            const targets = document.querySelectorAll('.dnd-target');
+
+            formulas.forEach(formula => {
+                formula.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', formula.dataset.formula);
+                    formula.classList.add('dragging');
+                });
+
+                formula.addEventListener('dragend', () => {
+                    formula.classList.remove('dragging');
+                });
+            });
+
+            targets.forEach(target => {
+                target.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    target.classList.add('drag-over');
+                });
+
+                target.addEventListener('dragleave', () => {
+                    target.classList.remove('drag-over');
+                });
+
+                target.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    target.classList.remove('drag-over');
+
+                    if (target.classList.contains('correct')) return;
+
+                    const formulaKey = e.dataTransfer.getData('text/plain');
+                    const correctAnswer = target.dataset.answer;
+
+                    // Знаходимо відповідну формулу
+                    const formulaEl = document.querySelector(`.dnd-formula[data-formula="${formulaKey}"]`);
+
+                    if (formulaKey === correctAnswer) {
+                        target.textContent = formulaEl.textContent;
+                        target.classList.add('correct');
+                        formulaEl.style.opacity = '0.3';
+                        formulaEl.setAttribute('draggable', 'false');
+                        dndCorrectCount++;
+                        updateDndScore();
+                    } else {
+                        target.classList.add('incorrect');
+                        setTimeout(() => target.classList.remove('incorrect'), 800);
+                    }
+                });
+            });
+        }
+
+        function updateDndScore() {
+            const total = document.querySelectorAll('.dnd-target').length;
+            const scoreEl = document.getElementById('dndScore');
+            scoreEl.textContent = `Правильно: ${dndCorrectCount} / ${total}`;
+            if (dndCorrectCount === total) {
+                scoreEl.textContent += ' 🎉 Всі формули на місці!';
+                showToast('Чудово! Ти знаєш всі формули!', 'success');
+            }
+        }
+
+        function resetDnD() {
+            dndCorrectCount = 0;
+            document.getElementById('dndScore').textContent = '';
+            document.querySelectorAll('.dnd-formula').forEach(f => {
+                f.style.opacity = '1';
+                f.setAttribute('draggable', 'true');
+            });
+            document.querySelectorAll('.dnd-target').forEach(t => {
+                t.textContent = 'Перетягніть сюди';
+                t.className = 'dnd-target';
+            });
+        }
+
+        /* --- Міні-калькулятори --- */
+        function calculateArith() {
+            const a = parseFloat(document.getElementById('calcA1').value);
+            const op = document.getElementById('calcOp1').value;
+            const b = parseFloat(document.getElementById('calcB1').value);
+            const result = document.getElementById('calcResult1');
+
+            if (isNaN(a) || isNaN(b)) { result.textContent = '⚠️ Введіть обидва числа'; return; }
+
+            let answer;
+            switch (op) {
+                case '+': answer = a + b; break;
+                case '-': answer = a - b; break;
+                case '*': answer = a * b; break;
+                case '/': answer = b !== 0 ? Math.round((a / b) * 1000) / 1000 : '⚠️ Ділення на 0!'; break;
+            }
+            result.textContent = `✅ Результат: ${a} ${op} ${b} = ${answer}`;
+        }
+
+        function solveLinear() {
+            const a = parseFloat(document.getElementById('eqA').value);
+            const b = parseFloat(document.getElementById('eqB').value);
+            const c = parseFloat(document.getElementById('eqC').value);
+            const result = document.getElementById('eqResult');
+
+            if (isNaN(a) || isNaN(b) || isNaN(c)) { result.textContent = '⚠️ Заповніть всі поля'; return; }
+            if (a === 0) { result.textContent = '⚠️ Коефіцієнт a не може бути 0'; return; }
+
+            const x = Math.round(((c - b) / a) * 1000) / 1000;
+            result.textContent = `✅ x = (${c} − ${b}) / ${a} = ${x}`;
+        }
+
+        function addFractions() {
+            const a = parseInt(document.getElementById('fracA').value);
+            const b = parseInt(document.getElementById('fracB').value);
+            const c = parseInt(document.getElementById('fracC').value);
+            const d = parseInt(document.getElementById('fracD').value);
+            const result = document.getElementById('fracResult');
+
+            if (isNaN(a) || isNaN(b) || isNaN(c) || isNaN(d)) { result.textContent = '⚠️ Заповніть всі поля'; return; }
+            if (b === 0 || d === 0) { result.textContent = '⚠️ Знаменник не може бути 0'; return; }
+
+            const num = a * d + c * b;
+            const den = b * d;
+            const g = gcd(Math.abs(num), Math.abs(den));
+            result.textContent = `✅ ${a}/${b} + ${c}/${d} = ${num / g}/${den / g}`;
+        }
+
+        function calcPercent() {
+            const p = parseFloat(document.getElementById('percP').value);
+            const n = parseFloat(document.getElementById('percN').value);
+            const result = document.getElementById('percResult');
+
+            if (isNaN(p) || isNaN(n)) { result.textContent = '⚠️ Заповніть всі поля'; return; }
+            result.textContent = `✅ ${p}% від ${n} = ${Math.round((n * p / 100) * 1000) / 1000}`;
+        }
+
+        function solveQuadratic() {
+            const a = parseFloat(document.getElementById('qA').value);
+            const b = parseFloat(document.getElementById('qB').value);
+            const c = parseFloat(document.getElementById('qC').value);
+            const result = document.getElementById('qResult');
+
+            if (isNaN(a) || isNaN(b) || isNaN(c)) { result.textContent = '⚠️ Заповніть всі поля'; return; }
+            if (a === 0) { result.textContent = '⚠️ a не може бути 0 (це не квадратне рівняння)'; return; }
+
+            const D = b * b - 4 * a * c;
+            if (D < 0) {
+                result.textContent = `D = ${D} < 0. Рівняння не має дійсних коренів.`;
+            } else if (D === 0) {
+                const x = -b / (2 * a);
+                result.textContent = `D = 0. Один корінь: x = ${Math.round(x * 1000) / 1000}`;
+            } else {
+                const x1 = (-b + Math.sqrt(D)) / (2 * a);
+                const x2 = (-b - Math.sqrt(D)) / (2 * a);
+                result.textContent = `D = ${D}. x₁ = ${Math.round(x1 * 1000) / 1000}, x₂ = ${Math.round(x2 * 1000) / 1000}`;
+            }
+        }
+
+        function solveMainEquation() {
+            const a = parseFloat(document.getElementById('mainEqA').value);
+            const b = parseFloat(document.getElementById('mainEqB').value);
+            const c = parseFloat(document.getElementById('mainEqC').value);
+            const result = document.getElementById('mainEqResult');
+
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                result.innerHTML = '<span style="color: var(--danger);">⚠️ Введіть всі коефіцієнти</span>';
+                return;
+            }
+            if (a === 0) {
+                result.innerHTML = '<span style="color: var(--danger);">⚠️ a не може бути 0</span>';
+                return;
+            }
+
+            const x = (c - b) / a;
+            const xRounded = Math.round(x * 10000) / 10000;
+
+            result.innerHTML = `
+                <strong style="color: var(--success);">✅ Розв'язок знайдено!</strong>
+                <div class="result-value">x = ${xRounded}</div>
+                <div class="result-steps">
+                    <strong>Покроково:</strong><br>
+                    1. Дано: ${a}x + ${b} = ${c}<br>
+                    2. Переносимо ${b}: ${a}x = ${c} − ${b >= 0 ? b : '(' + b + ')'} = ${c - b}<br>
+                    3. Ділимо на ${a}: x = ${c - b} / ${a} = <strong>${xRounded}</strong><br>
+                    4. Перевірка: ${a} × ${xRounded} + ${b} = ${Math.round((a * xRounded + b) * 1000) / 1000} ${Math.abs(a * xRounded + b - c) < 0.001 ? '✅' : '≈ ' + c}
+                </div>
+            `;
+        }
+
+        function gcd(a, b) {
+            while (b) { [a, b] = [b, a % b]; }
+            return a;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MathQuest — грай у математичний платформер прямо в браузері!">
+    <meta name="author" content="MathQuest Team">
+    <title>MathQuest — Гра</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <!-- Навігація -->
+    <header class="header" id="header">
+        <nav class="nav container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">🧮</span>
+                <span class="logo-text">MathQuest</span>
+            </a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link" title="Головна сторінка">Головна</a></li>
+                <li><a href="game.html" class="nav-link active" title="Грати в гру">Гра</a></li>
+                <li><a href="characters.html" class="nav-link" title="Персонажі гри">Персонажі</a></li>
+                <li><a href="world.html" class="nav-link" title="Ігровий світ">Світ</a></li>
+                <li><a href="gallery.html" class="nav-link" title="Галерея та досягнення">Галерея</a></li>
+                <li><a href="feedback.html" class="nav-link" title="Зворотний зв'язок">Тест</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" title="Змінити тему" aria-label="Перемикач теми">
+                    <span class="theme-icon-light">☀️</span>
+                    <span class="theme-icon-dark">🌙</span>
+                </button>
+                <button class="burger" id="burger" aria-label="Відкрити меню">
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="game-page">
+        <!-- Панель управління грою -->
+        <section class="game-toolbar">
+            <div class="container">
+                <div class="toolbar-content">
+                    <h1 class="toolbar-title">🎮 MathQuest: Платформер</h1>
+                    <div class="toolbar-controls">
+                        <button class="toolbar-btn" id="btnInstructions" title="Інструкція">
+                            <span>📖</span> Інструкція
+                        </button>
+                        <button class="toolbar-btn" id="btnRestart" title="Рестарт" disabled>
+                            <span>🔄</span> Рестарт
+                        </button>
+                        <button class="toolbar-btn" id="btnPause" title="Пауза" disabled>
+                            <span>⏸️</span> Пауза
+                        </button>
+                        <button class="toolbar-btn" id="btnSound" title="Звук">
+                            <span id="soundIcon">🔊</span> Звук
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Вибір рівня складності -->
+        <section class="difficulty-select" id="difficultySelect">
+            <div class="container">
+                <div class="difficulty-card">
+                    <h2 class="difficulty-title">Обери рівень складності</h2>
+                    <p class="difficulty-description">Складність впливає на типи математичних задач та кількість ворогів</p>
+                    <div class="difficulty-options">
+                        <button class="difficulty-btn" data-difficulty="easy">
+                            <div class="difficulty-icon">🌱</div>
+                            <h3>Легкий</h3>
+                            <p>Додавання, віднімання, прості рівняння</p>
+                            <div class="difficulty-stars">⭐</div>
+                        </button>
+                        <button class="difficulty-btn" data-difficulty="medium">
+                            <div class="difficulty-icon">🔥</div>
+                            <h3>Середній</h3>
+                            <p>Множення, дроби, відсотки, рівняння</p>
+                            <div class="difficulty-stars">⭐⭐</div>
+                        </button>
+                        <button class="difficulty-btn" data-difficulty="hard">
+                            <div class="difficulty-icon">💀</div>
+                            <h3>Складний</h3>
+                            <p>Квадратні рівняння, системи, послідовності</p>
+                            <div class="difficulty-stars">⭐⭐⭐</div>
+                        </button>
+                    </div>
+                    <!-- Вибір рівня -->
+                    <div class="level-select" id="levelSelect" style="display: none;">
+                        <h3>Обери рівень</h3>
+                        <div class="level-buttons" id="levelButtons">
+                            <!-- Кнопки рівнів генеруються JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ігрова область -->
+        <section class="game-area" id="gameArea" style="display: none;">
+            <div class="container">
+                <!-- HUD (Heads-Up Display) -->
+                <div class="game-hud" id="gameHud">
+                    <div class="hud-item hud-lives">
+                        <span class="hud-label">Життя:</span>
+                        <span class="hud-value" id="hudLives">❤️❤️❤️</span>
+                    </div>
+                    <div class="hud-item hud-score">
+                        <span class="hud-label">Очки:</span>
+                        <span class="hud-value" id="hudScore">0</span>
+                    </div>
+                    <div class="hud-item hud-level">
+                        <span class="hud-label">Рівень:</span>
+                        <span class="hud-value" id="hudLevel">1</span>
+                    </div>
+                    <div class="hud-item hud-coins">
+                        <span class="hud-label">Монети:</span>
+                        <span class="hud-value" id="hudCoins">0</span>
+                    </div>
+                    <div class="hud-item hud-timer">
+                        <span class="hud-label">Час:</span>
+                        <span class="hud-value" id="hudTimer">00:00</span>
+                    </div>
+                    <div class="hud-item hud-math">
+                        <span class="hud-label">Задачі:</span>
+                        <span class="hud-value"><span id="hudCorrect">0</span>/<span id="hudTotal">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Canvas для гри -->
+                <div class="canvas-wrapper" id="canvasWrapper">
+                    <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+                    <!-- Повідомлення на Canvas -->
+                    <div class="game-message" id="gameMessage" style="display: none;">
+                        <h2 id="messageTitle"></h2>
+                        <p id="messageText"></p>
+                        <button class="btn btn-primary" id="messageBtn"></button>
+                    </div>
+                </div>
+
+                <!-- Мобільні кнопки управління -->
+                <div class="mobile-controls" id="mobileControls">
+                    <div class="mobile-controls-left">
+                        <button class="mobile-btn" id="mobileLeft" aria-label="Вліво">←</button>
+                        <button class="mobile-btn" id="mobileRight" aria-label="Вправо">→</button>
+                    </div>
+                    <div class="mobile-controls-right">
+                        <button class="mobile-btn mobile-btn-jump" id="mobileJump" aria-label="Стрибок">↑</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Модальне вікно для математичних задач -->
+        <div class="math-modal-overlay" id="mathModal" style="display: none;">
+            <div class="math-modal">
+                <div class="math-modal-header">
+                    <h3 id="mathModalTitle">🧮 Математичні ворота</h3>
+                    <div class="math-modal-difficulty" id="mathModalDifficulty"></div>
+                </div>
+                <div class="math-modal-body">
+                    <p class="math-question" id="mathQuestion"></p>
+                    <div class="math-input-area" id="mathInputArea">
+                        <!-- Генерується динамічно: input або кнопки варіантів -->
+                    </div>
+                    <p class="math-hint" id="mathHint" style="display: none;"></p>
+                    <p class="math-feedback" id="mathFeedback" style="display: none;"></p>
+                </div>
+                <div class="math-modal-footer">
+                    <button class="btn btn-primary" id="mathSubmit">Відповісти</button>
+                    <button class="btn btn-secondary" id="mathSkip" style="display: none;">Пропустити (-1 ❤️)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Екран завершення гри -->
+        <div class="game-over-overlay" id="gameOverOverlay" style="display: none;">
+            <div class="game-over-card">
+                <div class="game-over-header" id="gameOverHeader">
+                    <h2 id="gameOverTitle"></h2>
+                    <div class="game-over-stars" id="gameOverStars"></div>
+                </div>
+                <div class="game-over-stats">
+                    <div class="go-stat">
+                        <span class="go-stat-label">Загальний рахунок</span>
+                        <span class="go-stat-value" id="goScore">0</span>
+                    </div>
+                    <div class="go-stat">
+                        <span class="go-stat-label">Правильних відповідей</span>
+                        <span class="go-stat-value" id="goCorrect">0/0</span>
+                    </div>
+                    <div class="go-stat">
+                        <span class="go-stat-label">Зібрано монет</span>
+                        <span class="go-stat-value" id="goCoins">0</span>
+                    </div>
+                    <div class="go-stat">
+                        <span class="go-stat-label">Час проходження</span>
+                        <span class="go-stat-value" id="goTime">00:00</span>
+                    </div>
+                </div>
+                <div class="game-over-actions">
+                    <button class="btn btn-primary" id="goRetry">🔄 Спробувати ще раз</button>
+                    <button class="btn btn-secondary" id="goNextLevel" style="display: none;">➡️ Наступний рівень</button>
+                    <button class="btn btn-secondary" id="goMenu">📋 До меню</button>
+                </div>
+                <div class="game-over-leaderboard">
+                    <h3>🏆 Таблиця рекордів</h3>
+                    <table class="leaderboard-table" id="leaderboardTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Рівень</th>
+                                <th>Очки</th>
+                                <th>Час</th>
+                                <th>Дата</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody">
+                            <!-- Генерується JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модальне вікно інструкцій -->
+        <div class="instructions-overlay" id="instructionsOverlay" style="display: none;">
+            <div class="instructions-card">
+                <button class="instructions-close" id="instructionsClose">×</button>
+                <h2>📖 Як грати в MathQuest</h2>
+
+                <div class="instructions-section">
+                    <h3>🎮 Управління</h3>
+                    <div class="controls-grid">
+                        <div class="control-item">
+                            <kbd>←</kbd> <kbd>→</kbd> або <kbd>A</kbd> <kbd>D</kbd>
+                            <span>Рух вліво / вправо</span>
+                        </div>
+                        <div class="control-item">
+                            <kbd>↑</kbd> або <kbd>W</kbd> або <kbd>Пробіл</kbd>
+                            <span>Стрибок</span>
+                        </div>
+                        <div class="control-item">
+                            <kbd>P</kbd>
+                            <span>Пауза</span>
+                        </div>
+                        <div class="control-item">
+                            <kbd>R</kbd>
+                            <span>Рестарт</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="instructions-section">
+                    <h3>🎯 Мета гри</h3>
+                    <ul class="instructions-list">
+                        <li>Доберися до кінця рівня, стрибаючи по платформах</li>
+                        <li>Збирай <span class="coin-inline">🪙</span> монети для бонусних очок</li>
+                        <li>Розв'язуй математичні задачі на <span class="gate-inline">🚪</span> воротах</li>
+                        <li>Уникай <span class="enemy-inline">👾</span> ворогів та <span class="spike-inline">⚠️</span> шипів</li>
+                    </ul>
+                </div>
+
+                <div class="instructions-section">
+                    <h3>🧮 Математичні ворота</h3>
+                    <ul class="instructions-list">
+                        <li>✅ Правильна відповідь — ворота відкриваються + бонусні монети</li>
+                        <li>❌ Неправильна відповідь — втрата одного життя, нова задача</li>
+                        <li>💡 Після помилки з'являється пояснення розв'язку</li>
+                    </ul>
+                </div>
+
+                <div class="instructions-section">
+                    <h3>❤️ Життя</h3>
+                    <p>У тебе є 3 життя. Ти втрачаєш життя, якщо:</p>
+                    <ul class="instructions-list">
+                        <li>Зіткнешся з ворогом</li>
+                        <li>Впадеш у прірву</li>
+                        <li>Дасиш неправильну відповідь на математичне завдання</li>
+                    </ul>
+                </div>
+
+                <button class="btn btn-primary instructions-start" id="instructionsStart">Зрозуміло, почнемо! 🚀</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer footer-compact">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© <span id="currentYear"></span> MathQuest. Усі права захищено.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
