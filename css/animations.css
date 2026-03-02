@@ -1,0 +1,558 @@
+/* ============================================
+   MathQuest — Анімації
+   ============================================ */
+
+/* ---------- Анімація 1: Обертання (спінер) ---------- */
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- Анімація 2: Пульсація кнопки ---------- */
+@keyframes pulse {
+    0% {
+        box-shadow: 0 4px 20px rgba(108, 92, 231, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 40px rgba(108, 92, 231, 0.7),
+                    0 0 0 10px rgba(108, 92, 231, 0.1);
+    }
+    100% {
+        box-shadow: 0 4px 20px rgba(108, 92, 231, 0.4);
+    }
+}
+
+.pulse-animation {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* ---------- Анімація 3: Підстрибування стрілки ---------- */
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-15px);
+    }
+    60% {
+        transform: translateY(-8px);
+    }
+}
+
+.bounce-animation {
+    animation: bounce 2s ease infinite;
+}
+
+/* ---------- Анімація 4: Плавання символів ---------- */
+@keyframes float {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.15;
+    }
+    25% {
+        transform: translateY(-20px) rotate(5deg);
+        opacity: 0.25;
+    }
+    50% {
+        transform: translateY(-10px) rotate(-3deg);
+        opacity: 0.15;
+    }
+    75% {
+        transform: translateY(-25px) rotate(7deg);
+        opacity: 0.2;
+    }
+    100% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.15;
+    }
+}
+
+/* ---------- Анімація 5: Появи знизу (fade-up) ---------- */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* ---------- Анімація 6: Появи зліва ---------- */
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.fade-in-left {
+    animation: fadeInLeft 0.6s ease forwards;
+}
+
+/* ---------- Анімація 7: Появи справа ---------- */
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.fade-in-right {
+    animation: fadeInRight 0.6s ease forwards;
+}
+
+/* ---------- Анімація 8: Масштабування при появі ---------- */
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.scale-in {
+    animation: scaleIn 0.5s ease forwards;
+}
+
+/* ---------- Анімація 9: Мерехтіння (для зірок рейтингу) ---------- */
+@keyframes shimmer {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+.shimmer {
+    animation: shimmer 2s ease-in-out infinite;
+}
+
+/* ---------- Анімація 10: Заповнення прогрес-бару ---------- */
+@keyframes fillBar {
+    from {
+        width: 0;
+    }
+    to {
+        width: var(--fill, 100%);
+    }
+}
+
+.fill-animation {
+    animation: fillBar 1.5s ease forwards;
+}
+
+/* ---------- Анімація 11: Конфетті ---------- */
+@keyframes confettiFall {
+    0% {
+        transform: translateY(-100%) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+.confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 9999;
+    animation: confettiFall 3s ease-in forwards;
+    pointer-events: none;
+}
+
+.confetti-piece:nth-child(odd) {
+    border-radius: 50%;
+}
+
+.confetti-piece:nth-child(even) {
+    border-radius: 2px;
+}
+
+/* ---------- Анімація 12: Обертання іконки ---------- */
+@keyframes rotateIcon {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.rotate-on-hover:hover {
+    animation: rotateIcon 0.6s ease;
+}
+
+/* ---------- Анімація 13: Хвиля тексту ---------- */
+@keyframes wave {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    25% {
+        transform: translateY(-5px);
+    }
+    75% {
+        transform: translateY(5px);
+    }
+}
+
+.wave-text span {
+    display: inline-block;
+    animation: wave 1.5s ease-in-out infinite;
+}
+
+.wave-text span:nth-child(1) { animation-delay: 0s; }
+.wave-text span:nth-child(2) { animation-delay: 0.1s; }
+.wave-text span:nth-child(3) { animation-delay: 0.2s; }
+.wave-text span:nth-child(4) { animation-delay: 0.3s; }
+.wave-text span:nth-child(5) { animation-delay: 0.4s; }
+.wave-text span:nth-child(6) { animation-delay: 0.5s; }
+.wave-text span:nth-child(7) { animation-delay: 0.6s; }
+.wave-text span:nth-child(8) { animation-delay: 0.7s; }
+
+/* ---------- Анімація 14: Друкарська машинка ---------- */
+@keyframes typing {
+    from {
+        width: 0;
+    }
+    to {
+        width: 100%;
+    }
+}
+
+@keyframes blinkCaret {
+    from, to {
+        border-color: transparent;
+    }
+    50% {
+        border-color: var(--primary);
+    }
+}
+
+.typewriter {
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 3px solid var(--primary);
+    animation: typing 3s steps(30) forwards,
+               blinkCaret 0.75s step-end infinite;
+}
+
+/* ---------- Анімація 15: Градієнтний фон ---------- */
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.gradient-animate {
+    background-size: 200% 200%;
+    animation: gradientShift 5s ease infinite;
+}
+
+/* ---------- Анімація 16: Тремтіння (shake) ---------- */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.shake {
+    animation: shake 0.5s ease;
+}
+
+/* ---------- Анімація 17: Зникнення повідомлення ---------- */
+@keyframes fadeOutUp {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+}
+
+.fade-out-up {
+    animation: fadeOutUp 0.5s ease forwards;
+}
+
+/* ---------- Анімація 18: Кругова діаграма ---------- */
+@keyframes circleProgress {
+    from {
+        stroke-dashoffset: var(--circumference, 283);
+    }
+    to {
+        stroke-dashoffset: var(--offset, 0);
+    }
+}
+
+.circle-progress {
+    animation: circleProgress 1.5s ease forwards;
+}
+
+/* ---------- Анімація 19: Плавне розгортання (акордеон) ---------- */
+@keyframes expandDown {
+    from {
+        max-height: 0;
+        opacity: 0;
+    }
+    to {
+        max-height: 500px;
+        opacity: 1;
+    }
+}
+
+@keyframes collapseUp {
+    from {
+        max-height: 500px;
+        opacity: 1;
+    }
+    to {
+        max-height: 0;
+        opacity: 0;
+    }
+}
+
+/* ---------- Анімація 20: Спалах (для досягнень) ---------- */
+@keyframes flashGlow {
+    0% {
+        box-shadow: 0 0 5px rgba(108, 92, 231, 0.2);
+    }
+    50% {
+        box-shadow: 0 0 30px rgba(108, 92, 231, 0.8),
+                    0 0 60px rgba(0, 206, 201, 0.4);
+    }
+    100% {
+        box-shadow: 0 0 5px rgba(108, 92, 231, 0.2);
+    }
+}
+
+.flash-glow {
+    animation: flashGlow 1s ease;
+}
+
+/* ---------- Анімація модального вікна ---------- */
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes modalSlideOut {
+    from {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+}
+
+/* ---------- Анімація завантаження точками ---------- */
+@keyframes loadingDots {
+    0%, 20% {
+        content: '.';
+    }
+    40% {
+        content: '..';
+    }
+    60%, 100% {
+        content: '...';
+    }
+}
+
+.loading-dots::after {
+    content: '';
+    animation: loadingDots 1.5s steps(3) infinite;
+}
+
+/* ---------- Анімація лінії таймлайну ---------- */
+@keyframes drawLine {
+    from {
+        height: 0;
+    }
+    to {
+        height: 100%;
+    }
+}
+
+.draw-line {
+    animation: drawLine 2s ease forwards;
+}
+
+/* ---------- Анімація переходу між слайдами тесту ---------- */
+@keyframes slideInFromRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.slide-in-right {
+    animation: slideInFromRight 0.4s ease forwards;
+}
+
+.slide-in-left {
+    animation: slideInFromLeft 0.4s ease forwards;
+}
+
+/* ---------- Зменшення анімацій для тих, хто це потребує ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .pulse-animation,
+    .bounce-animation,
+    .shimmer,
+    .gradient-animate {
+        animation: none !important;
+    }
+
+    .reveal-on-scroll {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .particle {
+        animation: none !important;
+        opacity: 0.15;
+    }
+}
+
+/* ---------- Анімації для ігрової сторінки ---------- */
+@keyframes coinSpin {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+}
+
+@keyframes heartBeat {
+    0% { transform: scale(1); }
+    14% { transform: scale(1.3); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.3); }
+    70% { transform: scale(1); }
+}
+
+.heart-beat {
+    animation: heartBeat 1.3s ease-in-out;
+}
+
+@keyframes scorePopUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-40px) scale(1.5);
+    }
+}
+
+.score-popup {
+    animation: scorePopUp 0.8s ease forwards;
+    position: absolute;
+    pointer-events: none;
+    font-weight: 900;
+    color: var(--warning);
+    font-size: 1.2rem;
+    z-index: 100;
+}
+
+/* ---------- Ефект мерехтіння для неонового тексту ---------- */
+@keyframes neonFlicker {
+    0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+        text-shadow:
+            0 0 7px var(--primary),
+            0 0 10px var(--primary),
+            0 0 21px var(--primary),
+            0 0 42px var(--accent),
+            0 0 82px var(--accent);
+    }
+    20%, 24%, 55% {
+        text-shadow: none;
+    }
+}
+
+.neon-text {
+    animation: neonFlicker 1.5s infinite alternate;
+}
+
+/* ---------- Анімація кастомного курсору (якщо використовується) ---------- */
+@keyframes cursorPulse {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+    }
+}
